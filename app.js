@@ -177,8 +177,8 @@ function searchGroups(query) {
         // Multi-word ingredient searches (for example, "Green Tea Extract")
         // should also find that ingredient inside a combination composition.
         // Keep single-word ingredient searches on their existing stricter rules.
-        const ingredientPhraseMatch = /\\s/.test(String(query).trim()) &&
-          !/\\d/.test(String(query)) &&
+        const ingredientPhraseMatch = /\s/.test(String(query).trim()) &&
+          !/\d/.test(String(query)) &&
           productComposition.includes(exactCompositionQuery);
         return productComposition === exactCompositionQuery ||
           metforminSingleIngredient ||
