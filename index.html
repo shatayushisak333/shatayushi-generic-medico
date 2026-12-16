@@ -82,6 +82,52 @@ footer a{color:var(--green);font-weight:700}
   .count-line{align-items:flex-start;flex-direction:column;gap:3px}
   .admin-form{grid-template-columns:1fr}
 }
+
+/* Refreshed visual design */
+body{background:radial-gradient(circle at 8% 18%,#edf8f0 0,transparent 26%),linear-gradient(180deg,#f7fbf8 0%,#f1f8f3 100%);color:#173326}
+header{background:linear-gradient(118deg,#0d4c2b 0%,#176b3c 55%,#23884f 100%);box-shadow:0 5px 22px rgba(12,68,37,.16);position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:7%;top:-190px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);pointer-events:none}
+.header-inner{position:relative;z-index:1;padding:3px 0}
+.cross{border-radius:16px;box-shadow:0 5px 14px rgba(0,0,0,.13);font-size:43px}
+.brand-name{font-size:22px;letter-spacing:.45px}
+.header-actions a{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.09);backdrop-filter:blur(8px);transition:background .18s,transform .18s}
+.header-actions a:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.wrap{padding-top:28px}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,.8fr);align-items:center;gap:24px;min-height:255px;padding:32px 34px;margin-bottom:20px;border:1px solid #cfe4d5;border-radius:24px;background:linear-gradient(118deg,#e8f6ec 0%,#f7fcf8 62%,#e2f2e7 100%);box-shadow:0 12px 30px rgba(28,91,52,.07)}
+.hero:before{content:"";position:absolute;z-index:-1;width:330px;height:330px;border-radius:50%;right:13%;top:-240px;background:rgba(255,255,255,.6)}
+.hero h2{max-width:620px;margin:9px 0 11px;color:#104f2c;font-size:clamp(29px,4vw,42px);letter-spacing:-.8px;line-height:1.12}
+.hero p{max-width:660px;color:#405c4a;font-size:17px;line-height:1.65}
+.hero .marathi{font-size:15px!important}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:30px;background:#d8eddf;color:#176b3c;font-size:12px;font-weight:800;letter-spacing:.8px}
+.hero-art{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;border:1px solid rgba(255,255,255,.9);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(232,246,236,.86));box-shadow:0 10px 26px rgba(21,91,49,.09)}
+.hero-art-cross{display:grid;place-items:center;width:76px;height:76px;margin-bottom:12px;border-radius:24px;background:linear-gradient(145deg,#23884f,#10542e);color:white;font-size:65px;font-weight:800;line-height:1;box-shadow:0 8px 18px rgba(23,107,60,.23)}
+.hero-art strong{color:#155b34;font-size:18px}
+.hero-art span{max-width:220px;margin-top:4px;color:#607568;font-size:13px}
+.search-panel{border:1px solid #d5e6da;border-radius:20px;padding:23px;box-shadow:0 10px 28px rgba(24,82,46,.06)}
+.search-panel label{color:#174e30;font-size:20px}
+#search{border-color:#b6d4bf;border-radius:14px;background:#fbfefc;transition:border-color .18s,box-shadow .18s}
+#search:focus{border-color:#21834b;box-shadow:0 0 0 4px rgba(33,131,75,.12);outline:none}
+.btn{border-radius:13px;box-shadow:0 4px 10px rgba(17,86,47,.12);transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 15px rgba(17,86,47,.17)}
+.btn.light{box-shadow:none}
+.count-line{font-size:14px}
+.group-card{border:1px solid #dce9df;border-radius:18px;box-shadow:0 5px 18px rgba(24,82,46,.045);transition:transform .18s,box-shadow .18s}
+.group-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(24,82,46,.09)}
+.result-label{letter-spacing:.25px}
+.notice{border-radius:15px}
+.contact-card{border:1px solid #d5e6da;border-radius:19px;padding:22px;box-shadow:0 8px 24px rgba(24,82,46,.055)}
+.contact-card h3{font-size:21px}
+.contact-card p{line-height:1.6}
+footer{padding-bottom:12px}
+@media(max-width:650px){
+  .wrap{padding-top:16px}
+  .hero{grid-template-columns:1fr;gap:17px;padding:22px 19px;min-height:0;border-radius:19px}
+  .hero h2{font-size:31px;letter-spacing:-.5px}
+  .hero-art{min-height:145px;padding:15px}
+  .hero-art-cross{width:62px;height:62px;border-radius:19px;font-size:54px}
+  .header-actions{margin-left:62px}
+}
+
 </style>
 </head>
 <body>
@@ -101,9 +147,17 @@ footer a{color:var(--green);font-weight:700}
 
 <main class="wrap">
   <section class="hero">
-    <h2>Search your medicine</h2>
-    <p>Enter the medicine name printed on your prescription or medicine strip. We will check the Shatayushi catalogue for matching composition and dosage-form details.</p>
-    <p class="marathi" lang="mr">प्रिस्क्रिप्शन किंवा औषधाच्या पट्टीवर दिलेले नाव येथे शोधा.</p>
+    <div class="hero-copy">
+      <span class="hero-eyebrow">YOUR PHARMACY, JUST A MESSAGE AWAY</span>
+      <h2>Find your medicine. Get the right support.</h2>
+      <p>Search by medicine name or composition in the Shatayushi catalogue. Our pharmacy team can help confirm availability and price.</p>
+      <p class="marathi" lang="mr">औषधाचे नाव किंवा घटक शोधा. उपलब्धता आणि किंमतीसाठी आमच्याशी संपर्क साधा.</p>
+    </div>
+    <div class="hero-art" aria-label="Shatayushi pharmacy care">
+      <div class="hero-art-cross" aria-hidden="true">+</div>
+      <strong>Care you can count on</strong>
+      <span>Medicine search · Pharmacist support · WhatsApp assistance</span>
+    </div>
   </section>
 
   <section class="search-panel" aria-label="Medicine search">
