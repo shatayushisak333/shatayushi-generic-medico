@@ -92,7 +92,8 @@ function canonicalIngredient(value) {
     .replace(/TORASEMIDE/g, "TORSEMIDE")
     .replace(/CHOLECALCIFEROL/g, "VITAMIND3")
     .replace(/PYRIDOXINEHCL/g, "PYRIDOXINE")
-    .replace(/AMOXYCILLIN/g, "AMOXICILLIN");
+    .replace(/AMOXYCILLIN/g, "AMOXICILLIN")
+    .replace(/ATORVASTATINCALCIUM/g, "ATORVASTATIN");
   return INGREDIENT_ALIASES.get(key) || key;
 }
 
