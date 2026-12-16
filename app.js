@@ -57,6 +57,10 @@ function normaliseComposition(value) {
     .replace(/[^A-Z0-9+.%/]/g, "");
 }
 
+function canonicalComposition(value) {
+  return normaliseComposition(value).replace(/SITAGLIPTINE/g, "SITAGLIPTIN");
+}
+
 function identifyForm(name, pack) {
   const n = " " + normaliseName(name) + " ";
   const p = " " + normaliseName(pack) + " ";
@@ -153,7 +157,11 @@ function searchGroups(query) {
   let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
   let mode = "name";
   if (!hits.length && compQuery.length >= 2) {
-    hits = allProducts.filter((p) => p.compositionKey.includes(compQuery));
+    // Composition searches require an exact full-composition match.
+    // This prevents a single-ingredient search (e.g. Sitagliptin 100 mg)
+    // from returning combination medicines that merely contain that ingredient.
+    const exactCompositionQuery = canonicalComposition(query);
+    hits = allProducts.filter((p) => canonicalComposition(p.composition) === exactCompositionQuery);
     mode = "composition";
   }
   if (!hits.length) return { groups: [], mode: mode, hits: 0 };
