@@ -86,7 +86,13 @@ const INGREDIENT_ALIASES = new Map([
 ]);
 
 function canonicalIngredient(value) {
-  const key = normaliseComposition(value);
+  const key = normaliseComposition(value)
+    .replace(/METFORMIN(?:HYDROCHLORIDE|HCL)/g, "METFORMIN")
+    .replace(/SITAGLIPTINE/g, "SITAGLIPTIN")
+    .replace(/TORASEMIDE/g, "TORSEMIDE")
+    .replace(/CHOLECALCIFEROL/g, "VITAMIND3")
+    .replace(/PYRIDOXINEHCL/g, "PYRIDOXINE")
+    .replace(/AMOXYCILLIN/g, "AMOXICILLIN");
   return INGREDIENT_ALIASES.get(key) || key;
 }
 
