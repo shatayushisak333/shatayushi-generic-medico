@@ -92,8 +92,11 @@ function canonicalIngredient(value) {
     .replace(/TORASEMIDE/g, "TORSEMIDE")
     // Collapse paired generic/synonym labels so "Cholecalciferol (Vitamin D3)"
     // is indexed as one ingredient rather than two concatenated names.
-    .replace(/CHOLECALCIFEROLVITAMIND3|VITAMIND3CHOLECALCIFEROL/g, "VITAMIND3")
+    // Treat Vitamin D3, abbreviated Vit D3, and Cholecalciferol as
+    // the same ingredient, including catalogue labels that list both names.
     .replace(/CHOLECALCIFEROL/g, "VITAMIND3")
+    .replace(/VITD3/g, "VITAMIND3")
+    .replace(/(?:VITAMIND3){2,}/g, "VITAMIND3")
     .replace(/PYRIDOXINEHCL/g, "PYRIDOXINE")
     .replace(/AMOXYCILLIN/g, "AMOXICILLIN")
     .replace(/ATORVASTATINCALCIUM/g, "ATORVASTATIN");
