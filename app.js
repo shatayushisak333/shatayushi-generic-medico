@@ -1,0 +1,297 @@
+// Shatayushi Generic Medico — public medicine catalogue search.
+// Public prices are intentionally never displayed.
+// Search data is loaded from catalogue.csv; WhatsApp confirms current stock and price.
+"use strict";
+
+const WA_NUMBER = "917715897277";
+const PAGE_SIZE = 20;
+const $ = (id) => document.getElementById(id);
+let allProducts = [];
+let groupsToShow = [];
+let visibleGroupCount = PAGE_SIZE;
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], value = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' && quoted && text[i + 1] === '"') {
+      value += '"'; i++;
+    } else if (ch === '"') {
+      quoted = !quoted;
+    } else if (ch === "," && !quoted) {
+      row.push(value); value = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(value);
+      if (row.some((cell) => cell !== "")) rows.push(row);
+      row = []; value = "";
+    } else {
+      value += ch;
+    }
+  }
+  row.push(value);
+  if (row.some((cell) => cell !== "")) rows.push(row);
+  const headers = (rows.shift() || []).map((header) => String(header).replace(/^\uFEFF/, ""));
+  return rows.map((cells) => Object.fromEntries(headers.map((key, index) => [key, cells[index] ?? ""])));
+}
+
+function normaliseName(value) {
+  return String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+
+function normaliseComposition(value) {
+  return String(value ?? "").normalize("NFKD").toUpperCase()
+    .replace(/MICROGRAMS?/g, "MCG")
+    .replace(/MILLIGRAMS?/g, "MG")
+    .replace(/GRAMS?/g, "G")
+    .replace(/\s+/g, "")
+    .replace(/[()]/g, "")
+    .replace(/[^A-Z0-9+.%/]/g, "");
+}
+
+function identifyForm(name, pack) {
+  const n = " " + normaliseName(name) + " ";
+  const p = " " + normaliseName(pack) + " ";
+  const tests = [
+    ["eye drops", /\bEYE\s+DROPS?\b/],
+    ["ear drops", /\bEAR\s+DROPS?\b/],
+    ["nasal drops", /\bNASAL\s+DROPS?\b/],
+    ["vaginal tablet", /\bVAGINAL\s+TABLETS?\b/],
+    ["suspension", /\bSUSP(?:ENSION)?\b/],
+    ["syrup", /\bSYP\b|\bSYRUP\b/],
+    ["tablet", /\bTAB(?:S|LET|LETS)?\b|\bTABLETS?\b/],
+    ["capsule", /\bCAPS?\b|\bCAPSULES?\b/],
+    ["cream", /\bCREAM\b/],
+    ["ointment", /\bOINT\b|\bOINTMENT\b/],
+    ["gel", /\bGEL\b/],
+    ["lotion", /\bLOTION\b/],
+    ["liquid", /\bLIQUID\b/],
+    ["solution", /\bSOLUTION\b/],
+    ["drops", /\bDROPS?\b/],
+    ["injection", /\bINJ\b|\bINJECTION\b/],
+    ["powder", /\bPOWDER\b/],
+    ["soap", /\bSOAP\b/],
+    ["spray", /\bSPRAY\b/],
+    ["inhaler", /\bINHALER\b/],
+    ["respule", /\bRESPULES?\b/],
+    ["sachet", /\bSACHETS?\b/],
+    ["gargle", /\bGARGLE\b/],
+    ["mouthwash", /\bMOUTHWASH\b/],
+    ["patch", /\bPATCH\b/],
+    ["suppository", /\bSUPPOSITORY\b/]
+  ];
+  let forms = tests.filter(([, re]) => re.test(n)).map(([form]) => form);
+  if (forms.some((f) => ["eye drops", "ear drops", "nasal drops"].includes(f))) {
+    forms = forms.filter((f) => f !== "drops");
+  }
+  if (forms.includes("vaginal tablet")) forms = forms.filter((f) => f !== "tablet");
+  const packForms = [];
+  if (/\bTAB(?:S|LET|LETS)?\b|\bTABLETS?\b/.test(p)) packForms.push("tablet");
+  if (/\bCAPS?\b|\bCAPSULES?\b/.test(p)) packForms.push("capsule");
+
+  let form = "";
+  if (forms.length === 1) form = forms[0];
+  else if (forms.length > 1) return "";
+  if (form && packForms.length === 1 && form !== packForms[0]) return "";
+  if (form && packForms.length > 1) return "";
+  if (!form && packForms.length === 1) form = packForms[0];
+  if (!form) return "";
+
+  const releaseTokens = ["SR", "ER", "CR", "XR", "XL", "MR", "PR", "EC", "DT", "ODT"];
+  const releases = releaseTokens.filter((token) => new RegExp("\\b" + token + "\\b").test(n));
+  return form + (releases.length ? ":" + releases.join("+") : "");
+}
+
+function toProduct(raw, index) {
+  const medicineName = String(raw.medicine_name ?? "").trim();
+  const composition = String(raw.composition ?? "").trim();
+  const packSize = String(raw.pack_size ?? "").trim();
+  return {
+    id: "stock-" + (index + 1),
+    medicine_name: medicineName,
+    composition: composition,
+    pack_size: packSize,
+    nameKey: normaliseName(medicineName),
+    compositionKey: normaliseComposition(composition),
+    formKey: identifyForm(medicineName, packSize)
+  };
+}
+
+function prepareProducts(rows) {
+  const products = rows.map(toProduct).filter((p) => p.medicine_name && p.composition);
+  const byGroup = new Map();
+  products.forEach((product) => {
+    // Group only when recorded composition/strength AND identifiable form match.
+    // Unclear dosage forms remain separate; this avoids guessing substitutions.
+    const key = product.compositionKey && product.formKey
+      ? product.compositionKey + "|||" + product.formKey
+      : "single|||" + product.id;
+    product.groupKey = key;
+    if (!byGroup.has(key)) byGroup.set(key, []);
+    byGroup.get(key).push(product);
+  });
+  return { products: products, byGroup: byGroup };
+}
+
+let productGroups = new Map();
+
+function searchGroups(query) {
+  const nameQuery = normaliseName(query);
+  const compQuery = normaliseComposition(query);
+  if (nameQuery.length < 2) return { groups: [], mode: "none", hits: 0 };
+
+  // Search actual names from the supplied stock sheet first.
+  // Composition search is a fallback; no external brand-to-salt database is implied.
+  let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
+  let mode = "name";
+  if (!hits.length && compQuery.length >= 2) {
+    hits = allProducts.filter((p) => p.compositionKey.includes(compQuery));
+    mode = "composition";
+  }
+  if (!hits.length) return { groups: [], mode: mode, hits: 0 };
+
+  const keys = [...new Set(hits.map((p) => p.groupKey))];
+  const groups = keys.map((key) => {
+    const matches = hits.filter((p) => p.groupKey === key);
+    const members = productGroups.get(key) || matches;
+    return {
+      key: key,
+      mode: mode,
+      matchedNames: [...new Set(matches.map((p) => p.medicine_name))],
+      composition: members[0]?.composition || matches[0]?.composition || "",
+      formKey: members[0]?.formKey || "",
+      products: members
+    };
+  });
+  groups.sort((a, b) => {
+    const exactA = a.matchedNames.some((n) => normaliseName(n) === nameQuery) ? 0 : 1;
+    const exactB = b.matchedNames.some((n) => normaliseName(n) === nameQuery) ? 0 : 1;
+    return exactA - exactB || a.matchedNames[0].localeCompare(b.matchedNames[0]);
+  });
+  return { groups: groups, mode: mode, hits: hits.length };
+}
+
+function whatsappUrl(product, searchedTerm) {
+  const message = [
+    "Hello Shatayushi Generic Medico,",
+    "I would like to enquire about: " + product.medicine_name,
+    "Composition: " + product.composition,
+    "Pack size: " + product.pack_size,
+    searchedTerm ? "I searched for: " + searchedTerm : "",
+    "Please confirm current availability and price. Thank you."
+  ].filter(Boolean).join("\n");
+  return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
+}
+
+function renderGroup(group, searchedTerm) {
+  const names = group.matchedNames.slice(0, 3).join(", ") +
+    (group.matchedNames.length > 3 ? " and more" : "");
+  const title = group.mode === "name" ? "Search match: " + names : "Composition search results";
+  const note = group.products.length > 1
+    ? "Other catalogue entries below share the same recorded composition, strength and identifiable dosage form. Ask the pharmacist to confirm suitability before changing a prescribed medicine."
+    : (!group.formKey
+      ? "The dosage form could not be identified reliably from the supplied name and pack details. This entry has not been grouped with other products."
+      : "This product is listed in the catalogue. Ask the pharmacist to confirm suitability and current availability.");
+
+  const productRows = group.products.map((p) => {
+    const pack = p.pack_size ? "Pack size: " + escapeHtml(p.pack_size) : "Pack size: please enquire";
+    return '<div class="product-row">' +
+      '<div class="product-info"><div class="product-name">' + escapeHtml(p.medicine_name) + '</div>' +
+      '<div class="product-pack">' + pack + '</div></div>' +
+      '<a class="btn" href="' + escapeHtml(whatsappUrl(p, searchedTerm)) + '" target="_blank" rel="noopener">Enquire on WhatsApp</a>' +
+      '</div>';
+  }).join("");
+
+  return '<article class="group-card">' +
+    '<span class="result-label">' + (group.mode === "name" ? "Medicine name found" : "Composition match") + '</span>' +
+    '<h3>' + escapeHtml(title) + '</h3>' +
+    '<div class="composition"><b>Composition:</b> ' + escapeHtml(group.composition) + '</div>' +
+    '<div class="group-note">' + escapeHtml(note) + '</div>' +
+    productRows +
+    '</article>';
+}
+
+function renderVisible(query) {
+  const shown = groupsToShow.slice(0, visibleGroupCount);
+  $("results").innerHTML = shown.map((group) => renderGroup(group, query)).join("");
+  if (visibleGroupCount < groupsToShow.length) {
+    $("more").innerHTML = '<button class="btn light" id="load-more" type="button">Show more results</button>';
+    $("load-more").addEventListener("click", () => {
+      visibleGroupCount += PAGE_SIZE;
+      renderVisible(query);
+    });
+  } else {
+    $("more").innerHTML = "";
+  }
+}
+
+function renderResults(query) {
+  const result = searchGroups(query);
+  groupsToShow = result.groups;
+  visibleGroupCount = PAGE_SIZE;
+  $("more").innerHTML = "";
+
+  if (!query.trim()) {
+    $("count").textContent = allProducts.length.toLocaleString("en-IN") + " products in catalogue";
+    $("results").innerHTML = '<div class="empty"><h3>Search by medicine name</h3>Enter a name from the catalogue, or search by composition.</div>';
+    return;
+  }
+  if (query.trim().length < 2) {
+    $("count").textContent = "Enter at least 2 characters to search.";
+    $("results").innerHTML = '<div class="empty">Please type at least 2 letters or numbers.</div>';
+    return;
+  }
+  if (!result.groups.length) {
+    $("count").textContent = "No catalogue match found.";
+    const message = "Hello Shatayushi Generic Medico, please help me check this medicine: " + query;
+    const url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
+    $("results").innerHTML = '<div class="empty"><h3>We couldn\\'t find this medicine in the current catalogue.</h3>' +
+      'Please check the spelling or send the medicine name to our pharmacist on WhatsApp.' +
+      '<p style="margin:14px 0 0"><a class="btn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Ask pharmacist on WhatsApp</a></p></div>';
+    return;
+  }
+  const countLabel = result.mode === "name"
+    ? result.hits + " medicine-name match" + (result.hits === 1 ? "" : "es") + " found"
+    : result.hits + " composition result" + (result.hits === 1 ? "" : "s") + " found";
+  $("count").textContent = countLabel + ". Related entries are grouped only on exact composition/strength and identifiable form.";
+  renderVisible(query);
+}
+
+async function loadCatalogue() {
+  $("count").textContent = "Loading medicine catalogue…";
+  try {
+    const response = await fetch("./catalogue.csv", { cache: "no-store" });
+    if (!response.ok) throw new Error("Catalogue file could not be loaded (" + response.status + ").");
+    const rows = parseCsv(await response.text());
+    const prepared = prepareProducts(rows);
+    allProducts = prepared.products;
+    productGroups = prepared.byGroup;
+    if (!allProducts.length) throw new Error("No medicine records were found in the catalogue.");
+    $("count").textContent = allProducts.length.toLocaleString("en-IN") + " products in catalogue";
+    renderResults("");
+  } catch (error) {
+    $("count").textContent = "Catalogue could not be loaded.";
+    $("results").innerHTML = '<div class="empty"><h3>We could not load the medicine catalogue.</h3>Please refresh the page or contact Shatayushi Generic Medico on WhatsApp. <p class="status">' + escapeHtml(error.message) + '</p></div>';
+    console.error(error);
+  }
+}
+
+$("search-btn").addEventListener("click", () => renderResults($("search").value));
+$("search").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") renderResults($("search").value);
+});
+$("clear-btn").addEventListener("click", () => {
+  $("search").value = "";
+  renderResults("");
+  $("search").focus();
+});
+
+loadCatalogue();
