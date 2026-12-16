@@ -106,7 +106,7 @@ function canonicalIngredient(value) {
 function ingredientComponentMatches(query) {
   const queryKey = canonicalIngredient(query);
   if (!queryKey || queryKey.includes("+")) return [];
-  const hasStrength = /[0-9]/.test(queryKey);
+  const hasStrength = /[0-9]+(?:MCG|MG|IU|G|ML|%|MEQ|MMOL)/.test(queryKey);
   return allProducts.filter((p) => {
     const components = String(p.composition || "").split("+");
     return components.some((part) => {
@@ -215,7 +215,7 @@ function searchGroups(query) {
   // Match brand names plus exact ingredient components within combinations.
   let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
   const exactCompositionQuery = canonicalComposition(query);
-  const hasStrength = /[0-9]/.test(exactCompositionQuery);
+  const hasStrength = /[0-9]+(?:MCG|MG|IU|G|ML|%|MEQ|MMOL)/.test(exactCompositionQuery);
   const compositionHits = compQuery.length >= 2
     ? allProducts.filter((p) => {
         const productComposition = canonicalComposition(p.composition);
