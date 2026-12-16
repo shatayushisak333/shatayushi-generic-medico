@@ -265,23 +265,44 @@ function renderResults(query) {
   renderVisible(query);
 }
 
+async function fetchWithTimeout(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { cache: "no-store", signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function loadCatalogue() {
   $("count").textContent = "Loading medicine catalogue…";
-  try {
-    const response = await fetch("./catalogue.csv", { cache: "no-store" });
-    if (!response.ok) throw new Error("Catalogue file could not be loaded (" + response.status + ").");
-    const rows = parseCsv(await response.text());
-    const prepared = prepareProducts(rows);
-    allProducts = prepared.products;
-    productGroups = prepared.byGroup;
-    if (!allProducts.length) throw new Error("No medicine records were found in the catalogue.");
-    $("count").textContent = allProducts.length.toLocaleString("en-IN") + " products in catalogue";
-    renderResults("");
-  } catch (error) {
-    $("count").textContent = "Catalogue could not be loaded.";
-    $("results").innerHTML = '<div class="empty"><h3>We could not load the medicine catalogue.</h3>Please refresh the page or contact Shatayushi Generic Medico on WhatsApp. <p class="status">' + escapeHtml(error.message) + '</p></div>';
-    console.error(error);
+  const sources = [
+    "./catalogue.csv?v=20261216",
+    "https://raw.githubusercontent.com/shatayushisak333/shatayushi-generic-medico/main/catalogue.csv"
+  ];
+  let lastError = null;
+  for (const source of sources) {
+    try {
+      const response = await fetchWithTimeout(source, 10000);
+      if (!response.ok) throw new Error("Catalogue request returned " + response.status + ".");
+      const csvText = await response.text();
+      const rows = parseCsv(csvText);
+      const prepared = prepareProducts(rows);
+      if (!prepared.products.length) throw new Error("The catalogue file opened but contained no medicine records.");
+      allProducts = prepared.products;
+      productGroups = prepared.byGroup;
+      $("count").textContent = allProducts.length.toLocaleString("en-IN") + " products in catalogue";
+      renderResults("");
+      return;
+    } catch (error) {
+      lastError = error;
+      console.warn("Catalogue source failed:", source, error);
+    }
   }
+  $("count").textContent = "Catalogue could not be loaded.";
+  $("results").innerHTML = '<div class="empty"><h3>We could not load the medicine catalogue.</h3>Please contact Shatayushi Generic Medico on WhatsApp. <p class="status">' + escapeHtml(lastError?.message || "Please try again later.") + '</p></div>';
+  console.error(lastError);
 }
 
 $("search-btn").addEventListener("click", () => renderResults($("search").value));
