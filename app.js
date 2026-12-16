@@ -161,7 +161,14 @@ function searchGroups(query) {
   let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
   const exactCompositionQuery = canonicalComposition(query);
   const compositionHits = compQuery.length >= 2
-    ? allProducts.filter((p) => canonicalComposition(p.composition) === exactCompositionQuery)
+    ? allProducts.filter((p) => {
+        const productComposition = canonicalComposition(p.composition);
+        // A bare "Metformin" query should find single-ingredient strengths
+        // recorded as Metformin Hydrochloride, but not combination products.
+        const metforminSingleIngredient = exactCompositionQuery === "METFORMIN" &&
+          /^METFORMIN\\d+(?:MG|MCG|G)$/.test(productComposition);
+        return productComposition === exactCompositionQuery || metforminSingleIngredient;
+      })
     : [];
   const seenHitIds = new Set(hits.map((p) => p.id));
   compositionHits.forEach((p) => {
