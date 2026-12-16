@@ -60,8 +60,49 @@ function normaliseComposition(value) {
 function canonicalComposition(value) {
   return normaliseComposition(value)
     .replace(/SITAGLIPTINE/g, "SITAGLIPTIN")
-    // Treat Metformin and Metformin Hydrochloride as the same ingredient name.
-    .replace(/METFORMINHYDROCHLORIDE/g, "METFORMIN");
+    // Treat common salt/name variants as search aliases only.
+    .replace(/METFORMINHYDROCHLORIDE|METFORMINHCL/g, "METFORMIN");
+}
+
+// Search aliases are used only to recognise ingredient names, never to declare
+// two products interchangeable. Strength, full combination and dosage form
+// remain part of product grouping and pharmacist confirmation.
+const INGREDIENT_ALIASES = new Map([
+  ["ACETAMINOPHEN", "PARACETAMOL"],
+  ["PARACETAMOL", "PARACETAMOL"],
+  ["METFORMINHYDROCHLORIDE", "METFORMIN"],
+  ["METFORMINHCL", "METFORMIN"],
+  ["METFORMIN", "METFORMIN"],
+  ["SITAGLIPTINE", "SITAGLIPTIN"],
+  ["SITAGLIPTIN", "SITAGLIPTIN"],
+  ["TORASEMIDE", "TORSEMIDE"],
+  ["TORSEMIDE", "TORSEMIDE"],
+  ["CHOLECALCIFEROL", "VITAMIND3"],
+  ["VITAMIND3", "VITAMIND3"],
+  ["PYRIDOXINEHCL", "PYRIDOXINE"],
+  ["PYRIDOXINE", "PYRIDOXINE"],
+  ["AMOXYCILLIN", "AMOXICILLIN"],
+  ["AMOXICILLIN", "AMOXICILLIN"]
+]);
+
+function canonicalIngredient(value) {
+  const key = normaliseComposition(value);
+  return INGREDIENT_ALIASES.get(key) || key;
+}
+
+function ingredientComponentMatches(query) {
+  const queryKey = canonicalIngredient(query);
+  if (!queryKey || /[+]/.test(queryKey)) return false;
+  const hasStrength = /\\d/.test(queryKey);
+  return allProducts.filter((p) => {
+    const components = String(p.composition || "").split("+");
+    return components.some((part) => {
+      const componentKey = canonicalIngredient(part);
+      if (hasStrength) return componentKey === queryKey;
+      const withoutStrength = componentKey.replace(/\\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
+      return withoutStrength === queryKey;
+    });
+  });
 }
 
 function identifyForm(name, pack) {
@@ -155,35 +196,39 @@ function searchGroups(query) {
   const compQuery = normaliseComposition(query);
   if (nameQuery.length < 2) return { groups: [], mode: "none", hits: 0 };
 
-  // Search actual medicine names and exact canonical composition names.
-  // Ingredient aliases (e.g. Metformin = Metformin Hydrochloride) are
-  // normalised without allowing partial matches to combination compositions.
+  // Brand/product-name search remains available alongside composition search.
   let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
   const exactCompositionQuery = canonicalComposition(query);
+  const hasStrength = /\\d/.test(exactCompositionQuery);
   const compositionHits = compQuery.length >= 2
     ? allProducts.filter((p) => {
         const productComposition = canonicalComposition(p.composition);
-        // A bare "Metformin" query should find single-ingredient strengths
-        // recorded as Metformin Hydrochloride, but not combination products.
-        // A Metformin strength search should include single-ingredient products
-        // at that strength even when the catalogue identifies them as SR/ER.
-        // Combination medicines remain excluded from this special match.
-        const metforminSingleIngredient = exactCompositionQuery === "METFORMIN" &&
-          /^METFORMIN\d+(?:MG|MCG|G)$/.test(productComposition);
+        const exactCompositionMatch = productComposition === exactCompositionQuery;
+
+        // Ingredient-level matching checks individual '+'-separated ingredients.
+        // It never matches a partial word inside another ingredient.
+        const ingredientMatch = String(p.composition || "").split("+").some((part) => {
+          const componentKey = canonicalIngredient(part);
+          if (hasStrength) return componentKey === canonicalIngredient(query);
+          const withoutStrength = componentKey.replace(/\\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
+          return withoutStrength === canonicalIngredient(query);
+        });
+
+        // Retain the established Metformin 1000 mg behaviour: SR/ER may be
+        // shown in the product name even when the composition field omits it.
         const metforminStrengthQuery = /^METFORMIN1000MG$/.test(exactCompositionQuery);
         const metforminStrengthProduct = productComposition.startsWith("METFORMIN") &&
-          !productComposition.includes("+") &&
-          /1000MG/.test(productComposition);
-        // Multi-word ingredient searches (for example, "Green Tea Extract")
-        // should also find that ingredient inside a combination composition.
-        // Keep single-word ingredient searches on their existing stricter rules.
-        const ingredientPhraseMatch = /\s/.test(String(query).trim()) &&
-          !/\d/.test(String(query)) &&
-          productComposition.includes(exactCompositionQuery);
-        return productComposition === exactCompositionQuery ||
-          metforminSingleIngredient ||
+          !productComposition.includes("+") && /1000MG/.test(productComposition);
+
+        // Full multi-ingredient composition phrase searches remain exact.
+        const fullCompositionPhraseMatch = /\\s/.test(String(query).trim()) &&
+          !/\\d/.test(String(query)) &&
+          productComposition.includes(exactCompositionQuery) &&
+          exactCompositionQuery.includes("+");
+
+        return exactCompositionMatch || ingredientMatch ||
           (metforminStrengthQuery && metforminStrengthProduct) ||
-          ingredientPhraseMatch;
+          fullCompositionPhraseMatch;
       })
     : [];
   const seenHitIds = new Set(hits.map((p) => p.id));
