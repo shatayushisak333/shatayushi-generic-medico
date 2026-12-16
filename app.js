@@ -253,7 +253,7 @@ function renderResults(query) {
     $("count").textContent = "No catalogue match found.";
     const message = "Hello Shatayushi Generic Medico, please help me check this medicine: " + query;
     const url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
-    $("results").innerHTML = '<div class="empty"><h3>We couldn\\'t find this medicine in the current catalogue.</h3>' +
+    $("results").innerHTML = '<div class="empty"><h3>We could not find this medicine in the current catalogue.</h3>' +
       'Please check the spelling or send the medicine name to our pharmacist on WhatsApp.' +
       '<p style="margin:14px 0 0"><a class="btn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Ask pharmacist on WhatsApp</a></p></div>';
     return;
