@@ -99,15 +99,18 @@ function canonicalIngredient(value) {
 
 function ingredientComponentMatches(query) {
   const queryKey = canonicalIngredient(query);
-  if (!queryKey || /[+]/.test(queryKey)) return false;
-  const hasStrength = /\d/.test(queryKey);
+  if (!queryKey || queryKey.includes("+")) return [];
+  const hasStrength = /[0-9]/.test(queryKey);
   return allProducts.filter((p) => {
     const components = String(p.composition || "").split("+");
     return components.some((part) => {
       const componentKey = canonicalIngredient(part);
       if (hasStrength) return componentKey === queryKey;
-      const withoutStrength = componentKey.replace(/\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
-      return withoutStrength === queryKey;
+      if (componentKey === queryKey) return true;
+      // A bare ingredient query matches that exact ingredient followed by
+      // a numeric strength (e.g. ATORVASTATIN10MG), not a partial word.
+      const remainder = componentKey.slice(queryKey.length);
+      return componentKey.startsWith(queryKey) && /^[0-9]/.test(remainder);
     });
   });
 }
@@ -203,33 +206,30 @@ function searchGroups(query) {
   const compQuery = normaliseComposition(query);
   if (nameQuery.length < 2) return { groups: [], mode: "none", hits: 0 };
 
-  // Brand/product-name search remains available alongside composition search.
+  // Match brand names plus exact ingredient components within combinations.
   let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
   const exactCompositionQuery = canonicalComposition(query);
-  const hasStrength = /\d/.test(exactCompositionQuery);
+  const hasStrength = /[0-9]/.test(exactCompositionQuery);
   const compositionHits = compQuery.length >= 2
     ? allProducts.filter((p) => {
         const productComposition = canonicalComposition(p.composition);
         const exactCompositionMatch = productComposition === exactCompositionQuery;
-
-        // Ingredient-level matching checks individual '+'-separated ingredients.
-        // It never matches a partial word inside another ingredient.
         const ingredientMatch = String(p.composition || "").split("+").some((part) => {
           const componentKey = canonicalIngredient(part);
           if (hasStrength) return componentKey === canonicalIngredient(query);
-          const withoutStrength = componentKey.replace(/\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
-          return withoutStrength === canonicalIngredient(query);
+          if (componentKey === canonicalIngredient(query)) return true;
+          const remainder = componentKey.slice(canonicalIngredient(query).length);
+          return componentKey.startsWith(canonicalIngredient(query)) && /^[0-9]/.test(remainder);
         });
 
-        // Retain the established Metformin 1000 mg behaviour: SR/ER may be
-        // shown in the product name even when the composition field omits it.
+        // Preserve the existing Metformin 1000 mg SR/ER lookup behaviour.
         const metforminStrengthQuery = /^METFORMIN1000MG$/.test(exactCompositionQuery);
         const metforminStrengthProduct = productComposition.startsWith("METFORMIN") &&
-          !productComposition.includes("+") && /1000MG/.test(productComposition);
+          !productComposition.includes("+") && productComposition.includes("1000MG");
 
-        // Full multi-ingredient composition phrase searches remain exact.
-        const fullCompositionPhraseMatch = /\\s/.test(String(query).trim()) &&
-          !/\d/.test(String(query)) &&
+        // Full multi-ingredient composition searches are supported as phrases.
+        const fullCompositionPhraseMatch = /\s/.test(String(query).trim()) &&
+          !/[0-9]/.test(String(query)) &&
           productComposition.includes(exactCompositionQuery) &&
           exactCompositionQuery.includes("+");
 
@@ -238,6 +238,7 @@ function searchGroups(query) {
           fullCompositionPhraseMatch;
       })
     : [];
+
   const seenHitIds = new Set(hits.map((p) => p.id));
   compositionHits.forEach((p) => {
     if (!seenHitIds.has(p.id)) {
