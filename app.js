@@ -4,7 +4,7 @@
 "use strict";
 
 const WA_NUMBER = "917715897277";
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 100;
 const $ = (id) => document.getElementById(id);
 let allProducts = [];
 let groupsToShow = [];
