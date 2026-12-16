@@ -90,6 +90,9 @@ function canonicalIngredient(value) {
     .replace(/METFORMIN(?:HYDROCHLORIDE|HCL)/g, "METFORMIN")
     .replace(/SITAGLIPTINE/g, "SITAGLIPTIN")
     .replace(/TORASEMIDE/g, "TORSEMIDE")
+    // Collapse paired generic/synonym labels so "Cholecalciferol (Vitamin D3)"
+    // is indexed as one ingredient rather than two concatenated names.
+    .replace(/CHOLECALCIFEROLVITAMIND3|VITAMIND3CHOLECALCIFEROL/g, "VITAMIND3")
     .replace(/CHOLECALCIFEROL/g, "VITAMIND3")
     .replace(/PYRIDOXINEHCL/g, "PYRIDOXINE")
     .replace(/AMOXYCILLIN/g, "AMOXICILLIN")
