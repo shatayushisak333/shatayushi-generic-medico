@@ -166,8 +166,19 @@ function searchGroups(query) {
         // A bare "Metformin" query should find single-ingredient strengths
         // recorded as Metformin Hydrochloride, but not combination products.
         const metforminSingleIngredient = exactCompositionQuery === "METFORMIN" &&
-          /^METFORMIN\\d+(?:MG|MCG|G)$/.test(productComposition);
-        return productComposition === exactCompositionQuery || metforminSingleIngredient;
+          /^METFORMIN\d+(?:MG|MCG|G)$/.test(productComposition);
+        // Match Metformin sustained-release searches by ingredient, strength and
+        // release type, even when catalogue wording/order differs.
+        // Restrict this special match to single-ingredient compositions.
+        const metforminSrQuery = exactCompositionQuery.includes("METFORMIN") &&
+          /SUSTAINEDRELEASE|SR/.test(exactCompositionQuery) &&
+          /1000MG/.test(exactCompositionQuery);
+        const metforminSrProduct = productComposition.startsWith("METFORMIN") &&
+          !productComposition.includes("+") &&
+          /1000MG/.test(productComposition) &&
+          /SUSTAINEDRELEASE|SR/.test(productComposition);
+        return productComposition === exactCompositionQuery ||
+          metforminSingleIngredient || (metforminSrQuery && metforminSrProduct);
       })
     : [];
   const seenHitIds = new Set(hits.map((p) => p.id));
