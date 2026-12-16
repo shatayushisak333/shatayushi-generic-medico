@@ -100,13 +100,13 @@ function canonicalIngredient(value) {
 function ingredientComponentMatches(query) {
   const queryKey = canonicalIngredient(query);
   if (!queryKey || /[+]/.test(queryKey)) return false;
-  const hasStrength = /\\d/.test(queryKey);
+  const hasStrength = /\d/.test(queryKey);
   return allProducts.filter((p) => {
     const components = String(p.composition || "").split("+");
     return components.some((part) => {
       const componentKey = canonicalIngredient(part);
       if (hasStrength) return componentKey === queryKey;
-      const withoutStrength = componentKey.replace(/\\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
+      const withoutStrength = componentKey.replace(/\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
       return withoutStrength === queryKey;
     });
   });
@@ -206,7 +206,7 @@ function searchGroups(query) {
   // Brand/product-name search remains available alongside composition search.
   let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
   const exactCompositionQuery = canonicalComposition(query);
-  const hasStrength = /\\d/.test(exactCompositionQuery);
+  const hasStrength = /\d/.test(exactCompositionQuery);
   const compositionHits = compQuery.length >= 2
     ? allProducts.filter((p) => {
         const productComposition = canonicalComposition(p.composition);
@@ -217,7 +217,7 @@ function searchGroups(query) {
         const ingredientMatch = String(p.composition || "").split("+").some((part) => {
           const componentKey = canonicalIngredient(part);
           if (hasStrength) return componentKey === canonicalIngredient(query);
-          const withoutStrength = componentKey.replace(/\\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
+          const withoutStrength = componentKey.replace(/\d+(?:\\.\\d+)?(?:MG|MCG|G|IU|ML|%)/g, "");
           return withoutStrength === canonicalIngredient(query);
         });
 
@@ -229,7 +229,7 @@ function searchGroups(query) {
 
         // Full multi-ingredient composition phrase searches remain exact.
         const fullCompositionPhraseMatch = /\\s/.test(String(query).trim()) &&
-          !/\\d/.test(String(query)) &&
+          !/\d/.test(String(query)) &&
           productComposition.includes(exactCompositionQuery) &&
           exactCompositionQuery.includes("+");
 
