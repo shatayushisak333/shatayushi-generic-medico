@@ -183,6 +183,16 @@ footer{padding-bottom:12px}
  .contact-card{padding:19px}
 }
 
+
+.prescription-order{display:flex;align-items:center;gap:17px;margin:0 0 22px;padding:21px 23px;background:#fff;border:1.5px solid #cfe3d5;border-left:6px solid #176b3c;border-radius:17px;box-shadow:0 7px 22px rgba(20,65,39,.055)}
+.prescription-order-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:14px;background:#eaf5ee;color:#176b3c;font-size:28px;font-weight:800}
+.prescription-order-copy{flex:1;min-width:0}
+.prescription-order-copy h3{margin:0 0 4px;color:#17452c;font-size:20px}
+.prescription-order-copy p{margin:0;color:#617568;font-size:14px;line-height:1.5}
+.prescription-order-btn{flex:0 0 auto;background:#168447;white-space:nowrap}
+.prescription-order-btn svg{width:20px;height:20px;fill:currentColor}
+@media(max-width:650px){.prescription-order{align-items:flex-start;flex-wrap:wrap;padding:17px;gap:12px}.prescription-order-copy{flex:1 1 calc(100% - 68px)}.prescription-order-btn{width:100%;justify-content:center}}
+
 </style>
 </head>
 <body>
@@ -223,6 +233,18 @@ footer{padding-bottom:12px}
     <article><span class="service-icon">⌕</span><div><strong>Search medicines</strong><small>By medicine name or composition</small></div></article>
     <article><span class="service-icon">☏</span><div><strong>WhatsApp enquiry</strong><small>Check availability and price</small></div></article>
     <article><span class="service-icon">▧</span><div><strong>Share prescription</strong><small>Send a photo or PDF on WhatsApp</small></div></article>
+  </section>
+
+  <section class="prescription-order">
+    <div class="prescription-order-icon" aria-hidden="true">▧</div>
+    <div class="prescription-order-copy">
+      <h3>Add Prescription to Place Your Order</h3>
+      <p>Send us a clear photo or PDF of your prescription on WhatsApp. Our pharmacy team will check the medicines and get back to you.</p>
+    </div>
+    <a class="btn prescription-order-btn" href="https://wa.me/917715897277?text=Hello%20Shatayushi%20Generic%20Medico%2C%20I%20would%20like%20to%20place%20an%20order.%20I%20will%20share%20my%20prescription%20photo%20or%20PDF%20here." target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 1 0 20.5 3.5ZM12 21a9 9 0 0 1-4.6-1.3l-.3-.2-3.5.9.9-3.4-.2-.4A9 9 0 1 1 12 21Zm5-6.7c-.3-.2-1.7-.9-2-1s-.5-.2-.7.2-.8 1-.9 1.1-.3.2-.6.1a7.3 7.3 0 0 1-2.2-1.4 8.2 8.2 0 0 1-1.5-1.9c-.2-.3 0-.5.1-.6l.5-.6.2-.4c.1-.2 0-.4 0-.5s-.7-1.7-1-2.3c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1.1 1.1-1.1 2.7 1.1 3.1 1.3 3.3a12.5 12.5 0 0 0 4.8 4.2c.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4s.2-1.3.2-1.4-.2-.3-.5-.4Z"/></svg>
+      Order on WhatsApp
+    </a>
   </section>
 
   <section class="search-panel" id="medicine-search" aria-label="Medicine search">
