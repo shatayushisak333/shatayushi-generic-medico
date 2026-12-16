@@ -58,7 +58,10 @@ function normaliseComposition(value) {
 }
 
 function canonicalComposition(value) {
-  return normaliseComposition(value).replace(/SITAGLIPTINE/g, "SITAGLIPTIN");
+  return normaliseComposition(value)
+    .replace(/SITAGLIPTINE/g, "SITAGLIPTIN")
+    // Treat Metformin and Metformin Hydrochloride as the same ingredient name.
+    .replace(/METFORMINHYDROCHLORIDE/g, "METFORMIN");
 }
 
 function identifyForm(name, pack) {
@@ -152,18 +155,22 @@ function searchGroups(query) {
   const compQuery = normaliseComposition(query);
   if (nameQuery.length < 2) return { groups: [], mode: "none", hits: 0 };
 
-  // Search actual names from the supplied stock sheet first.
-  // Composition search is a fallback; no external brand-to-salt database is implied.
+  // Search actual medicine names and exact canonical composition names.
+  // Ingredient aliases (e.g. Metformin = Metformin Hydrochloride) are
+  // normalised without allowing partial matches to combination compositions.
   let hits = allProducts.filter((p) => p.nameKey.includes(nameQuery));
-  let mode = "name";
-  if (!hits.length && compQuery.length >= 2) {
-    // Composition searches require an exact full-composition match.
-    // This prevents a single-ingredient search (e.g. Sitagliptin 100 mg)
-    // from returning combination medicines that merely contain that ingredient.
-    const exactCompositionQuery = canonicalComposition(query);
-    hits = allProducts.filter((p) => canonicalComposition(p.composition) === exactCompositionQuery);
-    mode = "composition";
-  }
+  const exactCompositionQuery = canonicalComposition(query);
+  const compositionHits = compQuery.length >= 2
+    ? allProducts.filter((p) => canonicalComposition(p.composition) === exactCompositionQuery)
+    : [];
+  const seenHitIds = new Set(hits.map((p) => p.id));
+  compositionHits.forEach((p) => {
+    if (!seenHitIds.has(p.id)) {
+      hits.push(p);
+      seenHitIds.add(p.id);
+    }
+  });
+  const mode = allProducts.some((p) => p.nameKey.includes(nameQuery)) ? "name" : "composition";
   if (!hits.length) return { groups: [], mode: mode, hits: 0 };
 
   const keys = [...new Set(hits.map((p) => p.groupKey))];
