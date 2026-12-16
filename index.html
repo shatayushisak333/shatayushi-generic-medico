@@ -1,107 +1,150 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#167343">
-<title>Shatayushi Generic Medico | Thane</title>
+<meta name="theme-color" content="#176b3c">
+<title>Shatayushi Generic Medico | Medicine Catalogue</title>
+<meta name="description" content="Search the Shatayushi Generic Medico medicine catalogue by medicine name or composition. Enquire about availability and price on WhatsApp.">
 <style>
-:root{--green:#167343;--dark:#105631;--mint:#eaf6ee;--ink:#183126;--muted:#65756b;--line:#dce9df;--white:#fff}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f6faf7;color:var(--ink)}
-header{background:linear-gradient(120deg,#0f6036,#21894e);color:white;padding:22px max(18px,calc((100% - 1080px)/2))}
-.brand{display:flex;gap:12px;align-items:center}.cross{font-size:35px;font-weight:bold;background:#fff;color:var(--green);width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
-h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:#e3f4e8;font-size:13px}
-.wrap{max-width:1080px;margin:auto;padding:20px 16px 60px}
-.hero{background:var(--mint);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px}
-.hero h2{margin:0 0 8px;color:var(--dark);font-size:26px}.hero p{margin:0;color:#476353;line-height:1.5}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
-input,select,button{font:inherit}#search{flex:1;min-width:210px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white}
-select{padding:13px;border:1px solid var(--line);border-radius:12px;background:white}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card,.cart{background:white;border:1px solid var(--line);border-radius:15px;padding:15px}
-.pill{display:inline-block;background:var(--mint);color:var(--dark);font-size:11px;font-weight:bold;padding:5px 8px;border-radius:20px}
-.card h3{font-size:16px;margin:10px 0 4px}.salt{font-size:13px;color:var(--muted);min-height:32px}
-.price{font-weight:bold;font-size:18px;margin:12px 0;color:var(--dark)}.note{font-size:11px;color:#85621b;margin:8px 0}
-button{border:0;border-radius:10px;padding:11px 13px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
-button:hover{background:var(--dark)}button.secondary{background:#e9f3ec;color:var(--dark)}
-.cart{position:sticky;top:12px}.cart h2{font-size:18px;margin:0 0 12px}.cartline{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line)}
-.cartline button{padding:4px 8px;background:#fbe9e9;color:#9b2929}.empty{font-size:13px;color:var(--muted);line-height:1.5}
-.total{display:flex;justify-content:space-between;font-weight:bold;margin:14px 0}
-.full{width:100%;margin-top:8px}.small{font-size:11px;color:var(--muted);line-height:1.5}
-footer{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:12px;line-height:1.6}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.cart{position:static;order:-1}.products{grid-template-columns:1fr 1fr}}
-@media(max-width:430px){.products{grid-template-columns:1fr}.hero h2{font-size:22px}}
+:root{
+  --green:#176b3c;--green-dark:#10542e;--green-soft:#eaf5ee;--green-pale:#f5faf6;
+  --ink:#173326;--muted:#5f7367;--line:#d8e7dc;--white:#fff;--amber:#fff8e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--green-pale);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.5}
+header{background:linear-gradient(120deg,#10542e,#21834b);color:#fff;padding:18px 16px}
+.header-inner,.wrap{width:min(1120px,100% - 28px);margin:0 auto}
+.header-inner{display:flex;align-items:center;gap:14px}
+.cross{width:52px;height:52px;flex:0 0 52px;background:#fff;color:var(--green);border-radius:13px;display:grid;place-items:center;font-size:40px;font-weight:800;line-height:1}
+.brand-name{margin:0;font-size:21px;letter-spacing:.2px}
+.brand-sub{margin:2px 0 0;color:#e7f5eb;font-size:14px}
+.header-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+.header-actions a{color:#fff;border:1px solid #b8d9c2;border-radius:10px;padding:9px 13px;text-decoration:none;font-weight:700;font-size:14px}
+.wrap{padding:24px 0 45px}
+.hero{background:linear-gradient(115deg,#e8f5ec,#f8fcf9);border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:20px}
+.hero h2{margin:0 0 7px;color:var(--green-dark);font-size:clamp(27px,4vw,36px);line-height:1.18}
+.hero p{max-width:780px;margin:0;color:#405c4a;font-size:17px}
+.marathi{margin-top:7px!important;color:#52705d!important;font-size:15px!important}
+.search-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.search-panel label{display:block;font-size:19px;font-weight:800;margin-bottom:9px}
+.search-row{display:flex;gap:10px}
+#search{width:100%;min-width:0;flex:1;border:2px solid #b9d5c1;border-radius:12px;padding:15px 16px;font-size:18px;color:var(--ink);outline-color:var(--green)}
+#search::placeholder{color:#788b7e}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;background:var(--green);color:#fff;padding:13px 17px;font-size:16px;font-weight:800;text-decoration:none;min-height:48px}
+.btn:hover{background:var(--green-dark)}
+.btn.light{background:var(--green-soft);color:var(--green-dark);border:1px solid #c9dfcf}
+.btn.light:hover{background:#dcefe2}
+.help-line{margin:10px 0 0;color:var(--muted);font-size:14px}
+.count-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:14px 3px;color:var(--muted);font-size:14px}
+.results{display:grid;grid-template-columns:1fr;gap:14px}
+.group-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px}
+.result-label{display:inline-block;background:var(--green-soft);color:var(--green-dark);border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;margin-bottom:9px}
+.group-card h3{margin:0 0 6px;font-size:21px;line-height:1.3;overflow-wrap:anywhere}
+.composition{color:#52685b;font-size:15px;line-height:1.5;margin:7px 0 13px;overflow-wrap:anywhere}
+.group-note{border-top:1px solid var(--line);padding-top:12px;margin-top:9px;font-size:14px;color:var(--muted)}
+.product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #edf2ee;padding:13px 0}
+.product-info{min-width:0}
+.product-name{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.product-pack{font-size:14px;color:var(--muted);margin-top:2px}
+.product-row .btn{flex:0 0 auto}
+.empty{background:#fff;border:1px dashed #b8d1bf;border-radius:16px;padding:22px;color:var(--muted);font-size:16px}
+.empty h3{color:var(--ink);margin:0 0 5px;font-size:19px}
+.notice{background:var(--amber);border:1px solid #efdfb8;color:#705721;border-radius:13px;padding:14px 16px;margin-top:20px;font-size:14px;line-height:1.55}
+.contact-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:17px}
+.contact-card h3{margin:0 0 5px;color:var(--green-dark);font-size:19px}
+.contact-card p{margin:0;color:var(--muted);font-size:15px}
+.contact-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:17px;color:var(--muted);font-size:14px;line-height:1.8}
+footer a{color:var(--green);font-weight:700}
+#more{text-align:center;margin:15px 0}
+#admin{margin-top:25px}
+#admin details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+#admin summary{font-size:14px;color:var(--muted);font-weight:700;cursor:pointer}
+.admin-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.admin-form input{min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+.admin-form .wide{grid-column:1/-1}
+.status{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+@media(max-width:650px){
+  .header-inner{align-items:flex-start;flex-wrap:wrap}
+  .header-actions{margin-left:66px;margin-top:-4px}
+  .brand-name{font-size:18px}
+  .cross{width:48px;height:48px;flex-basis:48px}
+  .wrap{padding-top:15px}
+  .hero{padding:20px}
+  .search-panel{padding:15px}
+  .search-row{flex-direction:column}
+  .search-row .btn{width:100%}
+  .product-row{align-items:flex-start;flex-direction:column}
+  .product-row .btn{width:100%}
+  .count-line{align-items:flex-start;flex-direction:column;gap:3px}
+  .admin-form{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="cross">+</div><div><h1>SHATAYUSHI GENERIC MEDICO</h1><p>Your neighbourhood pharmacy · Thane (W)</p></div></div>
+  <div class="header-inner">
+    <div class="cross" aria-hidden="true">+</div>
+    <div>
+      <h1 class="brand-name">SHATAYUSHI GENERIC MEDICO</h1>
+      <p class="brand-sub">Thane, Maharashtra · Medicine enquiries across Maharashtra</p>
+    </div>
+    <nav class="header-actions" aria-label="Contact pharmacy">
+      <a href="tel:7715897277">Call 7715897277</a>
+      <a href="https://wa.me/917715897277" target="_blank" rel="noopener">WhatsApp</a>
+    </nav>
+  </div>
 </header>
+
 <main class="wrap">
- <section class="hero">
-  <h2>Quality medicines. Thoughtful savings.</h2>
-  <p>Browse our medicine catalogue and send an order enquiry to our pharmacy. Our pharmacist will confirm availability, the correct product and the final price.</p>
- </section>
- <div class="tools">
-  <input id="search" type="search" placeholder="Search medicine or salt name…" aria-label="Search medicines">
-  <select id="category" aria-label="Filter by category"><option value="all">All medicines</option><option value="OTC">OTC / Pharmacy items</option><option value="Prescription">Prescription required</option></select>
- </div>
- <div class="layout">
-  <section><div id="products" class="products"></div></section>
-  <aside class="cart">
-   <h2>Your enquiry basket</h2><div id="cart-items"><p class="empty">Your basket is empty. Add items to prepare a WhatsApp enquiry.</p></div>
-   <div class="total"><span>Indicative total</span><span id="total">₹0</span></div>
-   <button class="full" id="order">Send enquiry on WhatsApp</button>
-   <p class="small">Sending an enquiry does not confirm an order. Prescription medicines are supplied only after valid prescription verification and pharmacist review.</p>
-  </aside>
- </div>
- <footer>
-  <strong>Shatayushi Generic Medico</strong><br>
-  Shop No. 6, Anannya Apartment, Ghantali Mandir Road, Thane (W) – 400602<br>
-  Call / WhatsApp: <a href="tel:7715897277">7715897277</a><br><br>
-  <strong>Important:</strong> This is a demonstration catalogue. All medicine prices and availability shown are sample placeholders, not live stock or actual selling prices. Please confirm details with the pharmacy. Use medicines only as advised by a qualified healthcare professional. Prescription-only medicines require a valid prescription and applicable legal checks.
- </footer>
+  <section class="hero">
+    <h2>Search your medicine</h2>
+    <p>Enter the medicine name printed on your prescription or medicine strip. We will check the Shatayushi catalogue for matching composition and dosage-form details.</p>
+    <p class="marathi" lang="mr">प्रिस्क्रिप्शन किंवा औषधाच्या पट्टीवर दिलेले नाव येथे शोधा.</p>
+  </section>
+
+  <section class="search-panel" aria-label="Medicine search">
+    <label for="search">Medicine name or composition</label>
+    <div class="search-row">
+      <input id="search" type="search" autocomplete="off" placeholder="Example: ACEMIZ 100MG" aria-describedby="search-help">
+      <button class="btn" id="search-btn" type="button">Search medicine</button>
+      <button class="btn light" id="clear-btn" type="button">Clear</button>
+    </div>
+    <p class="help-line" id="search-help">Search by medicine name first. You can also enter a composition such as “aceclofenac 100 mg”.</p>
+  </section>
+
+  <div class="count-line">
+    <span id="count">Loading medicine catalogue…</span>
+    <span>Prices are shared privately on WhatsApp.</span>
+  </div>
+  <section id="results" class="results" aria-live="polite">
+    <div class="empty"><h3>Welcome</h3>Type a medicine name above to search the catalogue.</div>
+  </section>
+  <div id="more"></div>
+
+  <div class="notice">
+    Catalogue matches are based on the product details supplied to the pharmacy. A matching composition does not by itself confirm that a medicine is suitable for a patient. Please consult the pharmacist before changing a prescribed medicine. Current stock and price are confirmed on WhatsApp.
+  </div>
+
+  <section class="contact-card">
+    <h3>Need help finding a medicine?</h3>
+    <p>Our pharmacy team can check the name and confirm current availability and price.</p>
+    <div class="contact-actions">
+      <a class="btn" href="https://wa.me/917715897277" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+      <a class="btn light" href="tel:7715897277">Call the pharmacy</a>
+    </div>
+  </section>
+
+  <footer>
+    <b>Shatayushi Generic Medico</b><br>
+    Shop No. 6, Anannya Apartment, Ghantali Mandir Road, Thane (W) – 400602<br>
+    Call / WhatsApp: <a href="https://wa.me/917715897277">7715897277</a><br>
+    Medicine prices are not displayed on this website. Please enquire on WhatsApp.
+  </footer>
 </main>
-<script>
-const DEMO = [
- {id:1,name:"Paracetamol 500 mg",salt:"Paracetamol · 500 mg tablet",category:"OTC",price:18,unit:"Sample price / strip",rx:false},
- {id:2,name:"Cetirizine 10 mg",salt:"Cetirizine hydrochloride · 10 mg tablet",category:"OTC",price:15,unit:"Sample price / strip",rx:false},
- {id:3,name:"ORS Sachet",salt:"Oral rehydration salts · sachet",category:"OTC",price:22,unit:"Sample price / sachet",rx:false},
- {id:4,name:"Pantoprazole 40 mg",salt:"Pantoprazole · 40 mg tablet",category:"Prescription",price:35,unit:"Sample price / strip",rx:true},
- {id:5,name:"Metformin 500 mg",salt:"Metformin hydrochloride · 500 mg tablet",category:"Prescription",price:20,unit:"Sample price / strip",rx:true},
- {id:6,name:"Atorvastatin 10 mg",salt:"Atorvastatin · 10 mg tablet",category:"Prescription",price:18,unit:"Sample price / strip",rx:true}
-];
-const basket = new Map();
-const products = document.getElementById("products");
-const search = document.getElementById("search");
-const category = document.getElementById("category");
-function renderProducts(){
- const q=search.value.trim().toLowerCase(), c=category.value;
- const filtered=DEMO.filter(p=>(c==="all"||p.category===c)&&(p.name+" "+p.salt).toLowerCase().includes(q));
- products.innerHTML=filtered.map(p=>`<article class="card">
-  <span class="pill">${p.rx?"PRESCRIPTION REQUIRED":"PHARMACY ITEM"}</span>
-  <h3>${p.name}</h3><div class="salt">${p.salt}</div>
-  <div class="price">₹${p.price} <span style="font-size:11px;font-weight:normal;color:#65756b">· ${p.unit}</span></div>
-  ${p.rx?'<p class="note">Valid prescription and pharmacist verification required.</p>':'<p class="note">Ask the pharmacist if this product is suitable for you.</p>'}
-  <button onclick="addItem(${p.id})">Add to enquiry</button>
- </article>`).join("")||'<p class="empty">No matching sample medicines. Try another search.</p>';
-}
-function addItem(id){basket.set(id,(basket.get(id)||0)+1);renderCart()}
-function changeQty(id,delta){const n=(basket.get(id)||0)+delta;if(n<=0)basket.delete(id);else basket.set(id,n);renderCart()}
-function renderCart(){
- const el=document.getElementById("cart-items");let sum=0;
- if(!basket.size){el.innerHTML='<p class="empty">Your basket is empty. Add items to prepare a WhatsApp enquiry.</p>'}
- else{el.innerHTML=[...basket].map(([id,qty])=>{const p=DEMO.find(x=>x.id===id);sum+=p.price*qty;return `<div class="cartline"><span>${p.name}<br>₹${p.price} × ${qty}<br><button onclick="changeQty(${id},-1)">−</button> <button onclick="changeQty(${id},1)">+</button></span><strong>₹${p.price*qty}</strong></div>`}).join("")}
- document.getElementById("total").textContent="₹"+sum+"*";
-}
-search.addEventListener("input",renderProducts);category.addEventListener("change",renderProducts);
-document.getElementById("order").addEventListener("click",()=>{
- if(!basket.size){alert("Please add at least one item first.");return}
- const lines=[...basket].map(([id,qty])=>{const p=DEMO.find(x=>x.id===id);return `${p.name} x ${qty}${p.rx?" (prescription required)":""}`});
- const msg="Hello Shatayushi Generic Medico, I would like to enquire about availability and current prices for:\\n"+lines.join("\\n")+"\\n\\nPlease confirm stock, final price and prescription requirements. This is an enquiry only.";
- window.open("https://wa.me/917715897277?text="+encodeURIComponent(msg),"_blank");
-});
-renderProducts();renderCart();
-</script>
-</body></html>
+<script src="./app.js"></script>
+</body>
+</html>
