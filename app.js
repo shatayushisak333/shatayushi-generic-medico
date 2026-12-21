@@ -355,7 +355,7 @@ function renderGroup(group, searchedTerm) {
   return '<article class="group-card">' +
     '<span class="result-label">' + (group.mode === "name" ? "Medicine name found" : "Composition match") + '</span>' +
     '<h3>' + escapeHtml(title) + '</h3>' +
-    '<div class="composition-line"><div class="composition-box"><strong>' + escapeHtml(group.composition) + '</strong></div><div class="composition"><b>Composition:</b> ' + escapeHtml(group.composition) + '</div></div>' +
+    '<div class="composition-line"><div class="composition-box"><strong>' + escapeHtml(group.composition) + '</strong></div><div class="composition">' + escapeHtml(group.composition) + '</div></div>' +
     '<div class="group-note">' + escapeHtml(note) + '</div>' +
     productRows +
     '</article>';
