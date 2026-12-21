@@ -460,36 +460,16 @@ prescriptionInput.addEventListener("change", () => {
   prescriptionStatus.textContent = "Prescription selected: " + selectedPrescriptionFile.name + ". Now tap Share prescription.";
 });
 
-prescriptionShareButton.addEventListener("click", async () => {
-  const file = selectedPrescriptionFile;
-  if (!file) {
+prescriptionShareButton.addEventListener("click", () => {
+  if (!selectedPrescriptionFile) {
     prescriptionStatus.textContent = "Please choose a prescription photo or PDF first.";
     return;
   }
 
-  const message = "Hello Shatayushi Generic Medico, I would like to place an order. Please find my prescription attached.";
+  const message = "Hello Shatayushi Generic Medico, I would like to place an order. I will attach my prescription here.";
   const whatsappChat = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
-
-  // Call the native share sheet directly from this button tap so Android
-  // browsers retain the required user activation for sharing files.
-  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        files: [file],
-        title: "Prescription for Shatayushi Generic Medico",
-        text: message
-      });
-      prescriptionStatus.textContent = "Choose WhatsApp in the sharing menu to send your prescription.";
-    } catch (error) {
-      if (error && error.name !== "AbortError") {
-        prescriptionStatus.textContent = "Sharing was not available. Please attach the selected file manually in WhatsApp.";
-        window.open(whatsappChat, "_blank", "noopener");
-      }
-    }
-  } else {
-    prescriptionStatus.textContent = "Your browser cannot share files directly. WhatsApp will open; please attach the selected prescription using the attachment icon.";
-    window.open(whatsappChat, "_blank", "noopener");
-  }
+  prescriptionStatus.textContent = "WhatsApp is opening. In the chat, tap the attachment icon and select your prescription photo or PDF to send.";
+  window.open(whatsappChat, "_blank", "noopener");
 });
 
 loadCatalogue();
