@@ -255,6 +255,15 @@ function searchGroups(query) {
   const queryTokens = splitSearchTokens(query);
   const tokenHits = queryTokens.length
     ? allProducts.filter((p) => {
+        // For multi-word searches, require every term to occur in the SAME
+        // composition ingredient. This prevents "Metformin 500" from matching
+        // products where those terms occur in different ingredients.
+        if (queryTokens.length > 1) {
+          return String(p.composition || "").split("+").some((part) => {
+            const componentTokens = new Set(splitSearchTokens(part));
+            return queryTokens.every((token) => componentTokens.has(token));
+          });
+        }
         const productTokens = new Set(splitSearchTokens(
           String(p.medicine_name || "") + " " + String(p.composition || "")
         ));
@@ -263,10 +272,11 @@ function searchGroups(query) {
     : [];
 
   // Direct normalized substring fallback for a single composition word,
-  // including standalone searches such as "Hydrochloride".
-  const compositionWordHits = allProducts.filter((p) =>
-    normaliseName(p.composition).includes(nameQuery)
-  );
+  // including standalone searches such as "Hydrochloride". Do not use this
+  // broad fallback for multi-word queries.
+  const compositionWordHits = queryTokens.length === 1
+    ? allProducts.filter((p) => normaliseName(p.composition).includes(nameQuery))
+    : [];
 
   const seenHitIds = new Set(hits.map((p) => p.id));
   [...compositionHits, ...tokenHits, ...compositionWordHits].forEach((p) => {
