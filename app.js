@@ -245,8 +245,25 @@ function searchGroups(query) {
       })
     : [];
 
+  // Also support flexible word-by-word searches across medicine name and
+  // composition. This allows "Hydrochloride", "Metformin 500", and
+  // "Metformin Hydrochloride 500 mg" to find the same relevant entries.
+  const splitSearchTokens = (value) => normaliseName(value)
+    .replace(/([A-Z])([0-9])/g, "$1 $2")
+    .replace(/([0-9])([A-Z])/g, "$1 $2")
+    .split(/\\s+/).filter(Boolean);
+  const queryTokens = splitSearchTokens(query);
+  const tokenHits = queryTokens.length
+    ? allProducts.filter((p) => {
+        const productTokens = new Set(splitSearchTokens(
+          String(p.medicine_name || "") + " " + String(p.composition || "")
+        ));
+        return queryTokens.every((token) => productTokens.has(token));
+      })
+    : [];
+
   const seenHitIds = new Set(hits.map((p) => p.id));
-  compositionHits.forEach((p) => {
+  [...compositionHits, ...tokenHits].forEach((p) => {
     if (!seenHitIds.has(p.id)) {
       hits.push(p);
       seenHitIds.add(p.id);
