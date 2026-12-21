@@ -248,10 +248,23 @@ function searchGroups(query) {
   // Also support flexible word-by-word searches across medicine name and
   // composition. This allows "Hydrochloride", "Metformin 500", and
   // "Metformin Hydrochloride 500 mg" to find the same relevant entries.
-  const splitSearchTokens = (value) => normaliseName(value)
-    .replace(/([A-Z])([0-9])/g, "$1 $2")
-    .replace(/([0-9])([A-Z])/g, "$1 $2")
-    .split(/\s+/).filter(Boolean);
+  const splitSearchTokens = (value) => {
+    let tokens = normaliseName(value)
+      .replace(/([A-Z])([0-9])/g, "$1 $2")
+      .replace(/([0-9])([A-Z])/g, "$1 $2")
+      .split(/\s+/).filter(Boolean);
+
+    // Units such as MG/MCG are optional in a customer's search.
+    tokens = tokens.filter((token) => !["MG", "MCG", "G", "IU"].includes(token));
+
+    // Metformin HCl and Metformin Hydrochloride are catalogue naming variants.
+    // Treat the salt wording as an optional addition only when Metformin is
+    // also present; a standalone "Hydrochloride" search remains unchanged.
+    if (tokens.includes("METFORMIN")) {
+      tokens = tokens.filter((token) => !["HCL", "HYDROCHLORIDE"].includes(token));
+    }
+    return tokens;
+  };
   const queryTokens = splitSearchTokens(query);
   const tokenHits = queryTokens.length
     ? allProducts.filter((p) => {
