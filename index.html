@@ -244,9 +244,11 @@ footer{padding-bottom:12px}
       <h3>Add Prescription to Place Your Order</h3>
       <p>Send us a clear photo or PDF of your prescription on WhatsApp. Our pharmacy team will check the medicines and get back to you.</p>
     </div>
-    <a class="btn prescription-order-btn" href="https://wa.me/917715897277?text=Hello%20Shatayushi%20Generic%20Medico%2C%20I%20would%20like%20to%20place%20an%20order.%20I%20will%20share%20my%20prescription%20photo%20or%20PDF%20here." target="_blank" rel="noopener" aria-label="Continue to WhatsApp to send your prescription" title="Continue to WhatsApp">
+    <input id="prescription-file" class="hidden" type="file" accept="image/*,.pdf,application/pdf">
+    <button class="btn prescription-order-btn" id="prescription-upload-btn" type="button" aria-label="Choose prescription photo or PDF" title="Choose prescription photo or PDF">
       <span aria-hidden="true">→</span>
-    </a>
+    </button>
+    <p id="prescription-status" class="status" role="status" aria-live="polite" style="flex-basis:100%;margin:0"></p>
   </section>
 
   <section class="search-panel" id="medicine-search" aria-label="Medicine search">
@@ -289,6 +291,6 @@ footer{padding-bottom:12px}
   </footer>
 </main>
 <script src="./catalogue-data.js?v=20261216"></script>
-<script src="./app.js?v=20261221searchalias2"></script>
+<script src="./app.js?v=20261221prescription1"></script>
 </body>
 </html>
