@@ -344,6 +344,8 @@ function renderGroup(group, searchedTerm) {
   const productRows = group.products.map((p) => {
     const pack = p.pack_size ? "Pack size: " + escapeHtml(p.pack_size) : "Pack size: please enquire";
     return '<div class="product-row">' +
+      '<div class="medicine-box" aria-label="Medicine box labelled ' + escapeHtml(p.medicine_name) + '">' +
+      '<span class="box-brand">SHATAYUSHI</span><strong>' + escapeHtml(p.medicine_name) + '</strong><small>' + pack + '</small></div>' +
       '<div class="product-info"><div class="product-name">' + escapeHtml(p.medicine_name) + '</div>' +
       '<div class="product-pack">' + pack + '</div></div>' +
       '<a class="btn" href="' + escapeHtml(whatsappUrl(p, searchedTerm)) + '" target="_blank" rel="noopener">Enquire on WhatsApp</a>' +
@@ -353,7 +355,7 @@ function renderGroup(group, searchedTerm) {
   return '<article class="group-card">' +
     '<span class="result-label">' + (group.mode === "name" ? "Medicine name found" : "Composition match") + '</span>' +
     '<h3>' + escapeHtml(title) + '</h3>' +
-    '<div class="composition-line"><div class="composition"><b>Composition:</b> ' + escapeHtml(group.composition) + '</div></div>' +
+    '<div class="composition-line"><div class="composition-box"><span class="box-brand">COMPOSITION</span><strong>' + escapeHtml(group.composition) + '</strong></div><div class="composition"><b>Composition:</b> ' + escapeHtml(group.composition) + '</div></div>' +
     '<div class="group-note">' + escapeHtml(note) + '</div>' +
     productRows +
     '</article>';
