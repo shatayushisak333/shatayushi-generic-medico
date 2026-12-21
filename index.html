@@ -217,6 +217,13 @@ footer{padding-bottom:12px}
  .medicine-thumb svg{width:39px;height:39px}
  .product-row .btn{grid-column:1/-1;width:100%}
 }
+
+/* Show a clear illustrative thumbnail beside every composition heading. */
+.composition-line{display:flex;align-items:center;gap:12px;margin:10px 0 13px}
+.composition-line .composition{margin:0;min-width:0}
+.composition-thumb{width:54px;height:60px;flex:0 0 54px;display:grid;place-items:center;background:#edf6f0;border:1px solid #d5e8da;border-radius:11px}
+.composition-thumb svg{width:39px;height:39px;display:block}
+@media(max-width:650px){.composition-line{gap:10px}.composition-thumb{width:48px;height:54px;flex-basis:48px}.composition-thumb svg{width:35px;height:35px}}
 </style>
 </head>
 <body>
