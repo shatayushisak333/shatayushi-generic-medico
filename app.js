@@ -251,7 +251,7 @@ function searchGroups(query) {
   const splitSearchTokens = (value) => normaliseName(value)
     .replace(/([A-Z])([0-9])/g, "$1 $2")
     .replace(/([0-9])([A-Z])/g, "$1 $2")
-    .split(/\\s+/).filter(Boolean);
+    .split(/\s+/).filter(Boolean);
   const queryTokens = splitSearchTokens(query);
   const tokenHits = queryTokens.length
     ? allProducts.filter((p) => {
