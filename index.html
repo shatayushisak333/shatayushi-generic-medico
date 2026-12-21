@@ -230,6 +230,17 @@ footer{padding-bottom:12px}
  .product-row{grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
  .product-row .btn{grid-column:1/-1;width:100%}
 }
+/* Final layout fix: keep the white printed medicine cartons visible. */
+.product-row{display:grid!important;grid-template-columns:108px minmax(0,1fr) auto!important;align-items:center;gap:12px}
+.product-row .medicine-box{display:flex!important;visibility:visible!important;opacity:1!important;width:108px;min-height:76px;flex-direction:column;background:#fff;border:1px solid #d8ded9;border-left:5px solid #2b8150;padding:9px 8px;box-sizing:border-box}
+.composition-line .composition-box{display:flex!important;visibility:visible!important;opacity:1!important;width:116px;min-height:68px;flex:0 0 116px;flex-direction:column;background:#fff;border:1px solid #d8ded9;border-left:5px solid #2b8150;padding:9px 8px;box-sizing:border-box}
+@media(max-width:650px){
+ .product-row{grid-template-columns:96px minmax(0,1fr)!important;gap:10px}
+ .product-row .medicine-box{width:96px;min-height:72px}
+ .product-row .btn{grid-column:1/-1;width:100%}
+ .composition-line .composition-box{width:100px;flex-basis:100px;min-height:62px}
+}
+
 </style>
 </head>
 <body>
