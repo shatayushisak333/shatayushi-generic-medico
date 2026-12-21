@@ -344,6 +344,9 @@ function renderGroup(group, searchedTerm) {
   const productRows = group.products.map((p) => {
     const pack = p.pack_size ? "Pack size: " + escapeHtml(p.pack_size) : "Pack size: please enquire";
     return '<div class="product-row">' +
+      '<div class="medicine-thumb" role="img" aria-label="Illustrative medicine symbol, not the actual product pack">' +
+      '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="15" y="8" width="34" height="48" rx="6" fill="#ffffff" stroke="#176b3c" stroke-width="2"/><rect x="15" y="17" width="34" height="9" fill="#dcefe3"/><path d="M23 36h18M23 42h13" stroke="#176b3c" stroke-width="2.5" stroke-linecap="round"/><path d="M32 28v5m-2.5-2.5h5" stroke="#21834b" stroke-width="2" stroke-linecap="round"/></svg>' +
+      '<span>Medicine</span></div>' +
       '<div class="product-info"><div class="product-name">' + escapeHtml(p.medicine_name) + '</div>' +
       '<div class="product-pack">' + pack + '</div></div>' +
       '<a class="btn" href="' + escapeHtml(whatsappUrl(p, searchedTerm)) + '" target="_blank" rel="noopener">Enquire on WhatsApp</a>' +
