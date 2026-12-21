@@ -262,8 +262,14 @@ function searchGroups(query) {
       })
     : [];
 
+  // Direct normalized substring fallback for a single composition word,
+  // including standalone searches such as "Hydrochloride".
+  const compositionWordHits = allProducts.filter((p) =>
+    normaliseName(p.composition).includes(nameQuery)
+  );
+
   const seenHitIds = new Set(hits.map((p) => p.id));
-  [...compositionHits, ...tokenHits].forEach((p) => {
+  [...compositionHits, ...tokenHits, ...compositionWordHits].forEach((p) => {
     if (!seenHitIds.has(p.id)) {
       hits.push(p);
       seenHitIds.add(p.id);
