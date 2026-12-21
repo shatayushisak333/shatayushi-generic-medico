@@ -432,4 +432,46 @@ $("clear-btn").addEventListener("click", () => {
   $("search").focus();
 });
 
+
+const prescriptionInput = $("prescription-file");
+const prescriptionButton = $("prescription-upload-btn");
+const prescriptionStatus = $("prescription-status");
+
+prescriptionButton.addEventListener("click", () => prescriptionInput.click());
+
+prescriptionInput.addEventListener("change", async () => {
+  const file = prescriptionInput.files && prescriptionInput.files[0];
+  if (!file) return;
+
+  if (file.size > 15 * 1024 * 1024) {
+    prescriptionStatus.textContent = "Please choose a photo or PDF smaller than 15 MB.";
+    prescriptionInput.value = "";
+    return;
+  }
+
+  const message = "Hello Shatayushi Generic Medico, I would like to place an order. Please find my prescription attached.";
+  const whatsappChat = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
+
+  try {
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Prescription for Shatayushi Generic Medico",
+        text: message
+      });
+      prescriptionStatus.textContent = "Select WhatsApp in the sharing options to send your prescription.";
+    } else {
+      window.open(whatsappChat, "_blank", "noopener");
+      prescriptionStatus.textContent = "WhatsApp opened. Please attach the selected prescription in the chat.";
+    }
+  } catch (error) {
+    if (error && error.name !== "AbortError") {
+      window.open(whatsappChat, "_blank", "noopener");
+      prescriptionStatus.textContent = "WhatsApp opened. Please attach the selected prescription in the chat.";
+    }
+  } finally {
+    prescriptionInput.value = "";
+  }
+});
+
 loadCatalogue();
