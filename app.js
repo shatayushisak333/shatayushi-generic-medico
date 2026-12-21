@@ -255,25 +255,22 @@ function searchGroups(query) {
   const queryTokens = splitSearchTokens(query);
   const tokenHits = queryTokens.length
     ? allProducts.filter((p) => {
-        // For multi-word searches, require every term to occur in the SAME
-        // composition ingredient. This prevents "Metformin 500" from matching
-        // products where those terms occur in different ingredients.
-        if (queryTokens.length > 1) {
-          return String(p.composition || "").split("+").some((part) => {
-            const componentTokens = new Set(splitSearchTokens(part));
-            return queryTokens.every((token) => componentTokens.has(token));
-          });
-        }
-        const productTokens = new Set(splitSearchTokens(
-          String(p.medicine_name || "") + " " + String(p.composition || "")
-        ));
-        return queryTokens.every((token) => productTokens.has(token));
+        const nameTokens = new Set(splitSearchTokens(p.medicine_name || ""));
+        const nameMatch = queryTokens.every((token) => nameTokens.has(token));
+
+        // Search each composition ingredient separately. All words typed by
+        // the customer must match one ingredient, but the catalogue ingredient
+        // may contain additional words (e.g. METFORMIN HYDROCHLORIDE 500 MG).
+        const compositionMatch = String(p.composition || "").split("+").some((part) => {
+          const componentTokens = new Set(splitSearchTokens(part));
+          return queryTokens.every((token) => componentTokens.has(token));
+        });
+        return nameMatch || compositionMatch;
       })
     : [];
 
-  // Direct normalized substring fallback for a single composition word,
-  // including standalone searches such as "Hydrochloride". Do not use this
-  // broad fallback for multi-word queries.
+  // A single-word search should also find that word anywhere in composition.
+  // Multi-word searches use tokenHits above to keep all terms together.
   const compositionWordHits = queryTokens.length === 1
     ? allProducts.filter((p) => normaliseName(p.composition).includes(nameQuery))
     : [];
