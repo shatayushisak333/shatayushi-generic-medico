@@ -439,38 +439,56 @@ const prescriptionStatus = $("prescription-status");
 
 prescriptionButton.addEventListener("click", () => prescriptionInput.click());
 
-prescriptionInput.addEventListener("change", async () => {
-  const file = prescriptionInput.files && prescriptionInput.files[0];
-  if (!file) return;
+const prescriptionShareButton = $("prescription-share-btn");
+let selectedPrescriptionFile = null;
 
-  if (file.size > 15 * 1024 * 1024) {
+prescriptionInput.addEventListener("change", () => {
+  selectedPrescriptionFile = prescriptionInput.files && prescriptionInput.files[0] || null;
+  if (!selectedPrescriptionFile) {
+    prescriptionShareButton.classList.add("hidden");
+    prescriptionStatus.textContent = "";
+    return;
+  }
+  if (selectedPrescriptionFile.size > 15 * 1024 * 1024) {
     prescriptionStatus.textContent = "Please choose a photo or PDF smaller than 15 MB.";
     prescriptionInput.value = "";
+    selectedPrescriptionFile = null;
+    prescriptionShareButton.classList.add("hidden");
+    return;
+  }
+  prescriptionShareButton.classList.remove("hidden");
+  prescriptionStatus.textContent = "Prescription selected: " + selectedPrescriptionFile.name + ". Now tap Share prescription.";
+});
+
+prescriptionShareButton.addEventListener("click", async () => {
+  const file = selectedPrescriptionFile;
+  if (!file) {
+    prescriptionStatus.textContent = "Please choose a prescription photo or PDF first.";
     return;
   }
 
   const message = "Hello Shatayushi Generic Medico, I would like to place an order. Please find my prescription attached.";
   const whatsappChat = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
 
-  try {
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+  // Call the native share sheet directly from this button tap so Android
+  // browsers retain the required user activation for sharing files.
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
       await navigator.share({
         files: [file],
         title: "Prescription for Shatayushi Generic Medico",
         text: message
       });
-      prescriptionStatus.textContent = "Select WhatsApp in the sharing options to send your prescription.";
-    } else {
-      window.open(whatsappChat, "_blank", "noopener");
-      prescriptionStatus.textContent = "WhatsApp opened. Please attach the selected prescription in the chat.";
+      prescriptionStatus.textContent = "Choose WhatsApp in the sharing menu to send your prescription.";
+    } catch (error) {
+      if (error && error.name !== "AbortError") {
+        prescriptionStatus.textContent = "Sharing was not available. Please attach the selected file manually in WhatsApp.";
+        window.open(whatsappChat, "_blank", "noopener");
+      }
     }
-  } catch (error) {
-    if (error && error.name !== "AbortError") {
-      window.open(whatsappChat, "_blank", "noopener");
-      prescriptionStatus.textContent = "WhatsApp opened. Please attach the selected prescription in the chat.";
-    }
-  } finally {
-    prescriptionInput.value = "";
+  } else {
+    prescriptionStatus.textContent = "Your browser cannot share files directly. WhatsApp will open; please attach the selected prescription using the attachment icon.";
+    window.open(whatsappChat, "_blank", "noopener");
   }
 });
 
