@@ -205,25 +205,13 @@ footer{padding-bottom:12px}
   .brand-sub{font-size:12px}
 }
 
-/* Medicine thumbnails: consistent illustrative placeholder until verified pack photos are mapped. */
-.product-row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:14px}
-.medicine-thumb{width:64px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 0 64px;background:#edf6f0;border:1px solid #d5e8da;border-radius:12px;color:#176b3c}
-.medicine-thumb svg{width:43px;height:43px;display:block}
-.medicine-thumb span{font-size:9px;line-height:1;font-weight:800;letter-spacing:.2px;color:#52705d}
+/* Medicine result rows without illustrative thumbnails. */
+.product-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
 .product-info{min-width:0}
 @media(max-width:650px){
- .product-row{grid-template-columns:58px minmax(0,1fr);gap:11px;align-items:center}
- .medicine-thumb{width:56px;height:68px}
- .medicine-thumb svg{width:39px;height:39px}
+ .product-row{grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
  .product-row .btn{grid-column:1/-1;width:100%}
 }
-
-/* Show a clear illustrative thumbnail beside every composition heading. */
-.composition-line{display:flex;align-items:center;gap:12px;margin:10px 0 13px}
-.composition-line .composition{margin:0;min-width:0}
-.composition-thumb{width:54px;height:60px;flex:0 0 54px;display:grid;place-items:center;background:#edf6f0;border:1px solid #d5e8da;border-radius:11px}
-.composition-thumb svg{width:39px;height:39px;display:block}
-@media(max-width:650px){.composition-line{gap:10px}.composition-thumb{width:48px;height:54px;flex-basis:48px}.composition-thumb svg{width:35px;height:35px}}
 </style>
 </head>
 <body>
@@ -314,6 +302,6 @@ footer{padding-bottom:12px}
   </footer>
 </main>
 <script src="./catalogue-data.js?v=20261216"></script>
-<script src="./app.js?v=20261221compositionthumbs2"></script>
+<script src="./app.js?v=20261221nothumbnails1"></script>
 </body>
 </html>
