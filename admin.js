@@ -7,14 +7,26 @@ const $=id=>document.getElementById(id);
 let records=[];
 const msg=(id,s)=>$(id).textContent=s;
 function showDashboard(on){$("login").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on);}
+async function fetchAllMedicines(columns="id,medicine_name,composition,pack_size"){
+ const all=[];const pageSize=1000;let from=0;
+ while(true){
+  const {data,error}=await sb.from("medicines").select(columns).order("id").range(from,from+pageSize-1);
+  if(error)throw error;
+  const batch=data||[];all.push(...batch);
+  if(batch.length<pageSize)break;
+  from+=pageSize;
+ }
+ return all;
+}
 async function loadRecords(){
- msg("summary","Loading catalogue…");
- const {data,error}=await sb.from("medicines").select("id,medicine_name,composition,pack_size").order("medicine_name").limit(10000);
- if(error){msg("summary","Could not load medicines: "+error.message);return;}
- records=data||[];msg("summary",records.length.toLocaleString("en-IN")+" medicines in database.");
- $("seed").disabled=false;
- $("seed").textContent="Import missing medicines from existing catalogue";
- render();
+ msg("summary","Loading all medicines…");
+ try{
+  records=await fetchAllMedicines();
+  msg("summary",records.length.toLocaleString("en-IN")+" medicines in database.");
+  $("seed").disabled=false;
+  $("seed").textContent="Import missing medicines from existing catalogue";
+  render();
+ }catch(error){msg("summary","Could not load medicines: "+error.message);}
 }
 function render(){
  const q=$("filter").value.trim().toLowerCase();
@@ -39,9 +51,10 @@ function medicineKey(x){return [x.medicine_name,x.composition,x.pack_size||""].m
 async function seed(){
  if(!confirm("Import medicines from the existing website catalogue? Existing matching records will be skipped, and your saved test medicine will be kept."))return;
  $("seed").disabled=true;msg("summary","Checking existing medicines…");
- const {data:current,error:readError}=await sb.from("medicines").select("medicine_name,composition,pack_size").limit(10000);
- if(readError){msg("summary","Could not check existing medicines: "+readError.message);$("seed").disabled=false;return;}
- const known=new Set((current||[]).map(medicineKey));
+ let current;
+ try{current=await fetchAllMedicines("medicine_name,composition,pack_size");}
+ catch(readError){msg("summary","Could not check existing medicines: "+readError.message);$("seed").disabled=false;return;}
+ const known=new Set(current.map(medicineKey));
  const rows=parseCsv(window.SHATAYUSHI_CATALOGUE_CSV).map(r=>({medicine_name:r.medicine_name,composition:r.composition,pack_size:r.pack_size||""}));
  const missing=[];for(const row of rows){const key=medicineKey(row);if(!known.has(key)){known.add(key);missing.push(row);}}
  if(!missing.length){msg("summary","All medicines in the existing catalogue are already present. No duplicates added.");$("seed").disabled=false;return;}
