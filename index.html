@@ -46,7 +46,10 @@ header{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px
 .service-strip strong,.service-strip small{display:block}
 .service-strip strong{color:#204b32;font-size:15px}
 .service-strip small{margin-top:3px;color:#718276;font-size:13px}
-.prescription-order{display:flex;align-items:center;gap:17px;margin:0 0 22px;padding:21px 23px;border:1px solid #d5e7da;border-left:6px solid var(--leaf);border-radius:17px;background:#fff;box-shadow:0 7px 21px rgba(20,65,39,.05)}
+.prescription-order{display:grid;grid-template-columns:52px minmax(0,1fr) 50px;align-items:center;column-gap:17px;row-gap:10px;margin:0 0 22px;padding:21px 23px;border:1px solid #d5e7da;border-left:6px solid var(--leaf);border-radius:17px;background:#fff;box-shadow:0 7px 21px rgba(20,65,39,.05)}
+.prescription-order #prescription-status:empty{display:none}
+.prescription-order #prescription-status{grid-column:1/-1}
+.prescription-order #prescription-share-btn{grid-column:1/-1}
 .prescription-order-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:14px;background:var(--mint);color:var(--green);font-size:28px;font-weight:800}
 .prescription-order-copy{flex:1;min-width:0}
 .prescription-order-copy h3{margin:0 0 4px;color:#17452c;font-size:20px}
