@@ -33,8 +33,8 @@ header{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px
 .btn.light,.hero-whatsapp{border:1px solid #c9dfcf;background:#fff;color:var(--deep);box-shadow:none}
 .btn.light:hover,.hero-whatsapp:hover{background:var(--mint)}
 .hero-trust{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:21px;color:#42624e;font-size:13px;font-weight:700}
-.hero-photo-wrap{position:relative;height:340px;border:5px solid rgba(255,255,255,.9);border-radius:22px;background:#dcebe0;box-shadow:0 14px 30px rgba(19,65,39,.14);overflow:hidden}
-.hero-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.hero-photo-wrap{position:relative;height:auto;border:5px solid rgba(255,255,255,.9);border-radius:22px;background:#dcebe0;box-shadow:0 14px 30px rgba(19,65,39,.14);overflow:hidden}
+.hero-photo{display:block;width:100%;height:auto;object-fit:contain;object-position:center}
 .photo-caption{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #e4eee7;border-radius:13px;background:rgba(255,255,255,.97);box-shadow:0 5px 15px rgba(0,0,0,.1)}
 .photo-plus{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:var(--green);color:#fff;font-size:27px;font-weight:800}
 .photo-caption strong,.photo-caption small{display:block}
@@ -101,7 +101,7 @@ footer a{color:var(--green);font-weight:700}
 .admin-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 .admin-form input{min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:15px}
 .admin-form .wide{grid-column:1/-1}
-@media(max-width:800px){.hero-modern{grid-template-columns:1fr;padding:25px;gap:19px}.hero-photo-wrap{grid-row:1;height:270px}.hero-copy{padding:0}.hero h2{font-size:40px}}
+@media(max-width:800px){.hero-modern{grid-template-columns:1fr;padding:25px;gap:19px}.hero-photo-wrap{grid-row:1;height:auto}.hero-copy{padding:0}.hero h2{font-size:40px}}
 @media(max-width:650px){
  body{font-size:16px}
  header{padding:12px}
@@ -111,7 +111,7 @@ footer a{color:var(--green);font-weight:700}
  .brand-name{font-size:20px}
  .wrap{padding:17px 0 35px}
  .hero-modern{padding:16px;border-radius:18px;gap:16px}
- .hero-photo-wrap{height:220px;border-width:4px;border-radius:15px}
+ .hero-photo-wrap{height:auto;border-width:4px;border-radius:15px}
  .hero h2{font-size:34px;letter-spacing:-.8px}
  .hero p{font-size:16px}
  .hero .hero-promise{font-size:18px}
@@ -215,8 +215,7 @@ footer{margin-top:32px;padding:24px 4px 15px;border-top:2px solid #d7e8dc;font-s
       <div class="hero-trust"><span>✓ Easy medicine search</span><span>✓ Personal assistance</span><span>✓ Prescription support</span></div>
     </div>
     <div class="hero-photo-wrap">
-      <img class="hero-photo" src="https://svssac.in/uploads/colleges/banner_1780574339_e59b916d.jpg" alt="Indian female pharmacist in a bright, modern pharmacy" fetchpriority="high">
-      <div class="photo-caption"><span class="photo-plus">+</span><span><strong>Here to help you</strong><small>Friendly pharmacy support</small></span></div>
+      <img class="hero-photo" src="Shatayushi%20Generic%20Medico%20Pharmacy%20Banner.png" alt="Shatayushi Generic Medico pharmacy banner" fetchpriority="high">
     </div>
   </section>
 
