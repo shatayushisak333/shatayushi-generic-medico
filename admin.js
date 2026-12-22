@@ -28,9 +28,32 @@ async function loadRecords(){
   render();
  }catch(error){msg("summary","Could not load medicines: "+error.message);}
 }
-function render(){
- const q=$("filter").value.trim().toLowerCase();
- const found=records.filter(x=>(x.medicine_name+" "+x.composition+" "+x.pack_size).toLowerCase().includes(q)).slice(0,150);
+let searchRun=0;
+async function render(){
+ const q=$("filter").value.trim();
+ const run=++searchRun;
+ let found;
+ if(!q){found=records.slice(0,150);}
+ else{
+  $("items").innerHTML="<p>Searching all database records…</p>";
+  const term="%"+q+"%";
+  try{
+   const results=await Promise.all([
+    sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("medicine_name",term).limit(150),
+    sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("composition",term).limit(150),
+    sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("pack_size",term).limit(150)
+   ]);
+   const failed=results.find(r=>r.error);
+   if(failed)throw failed.error;
+   const unique=new Map();
+   results.forEach(r=>(r.data||[]).forEach(x=>unique.set(x.id,x)));
+   found=[...unique.values()].slice(0,150);
+  }catch(error){
+   if(run===searchRun)$("items").innerHTML="<p>Search failed: "+esc(error.message)+"</p>";
+   return;
+  }
+ }
+ if(run!==searchRun)return;
  $("items").innerHTML=found.map(x=>'<div class="item"><div><strong>'+esc(x.medicine_name)+'</strong><small>'+esc(x.composition)+' · '+esc(x.pack_size||"")+'</small></div><div><button class="secondary" data-edit="'+x.id+'">Edit</button><button class="danger" data-delete="'+x.id+'">Delete</button></div></div>').join("")||"<p>No matching medicines.</p>";
  $("items").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(Number(b.dataset.edit)));
  $("items").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>remove(Number(b.dataset.delete)));
@@ -70,6 +93,6 @@ async function seed(){
 function parseCsv(t){const a=[];let r=[],v="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(c==='"'&&q&&t[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){r.push(v);v="";}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&t[i+1]==="\n")i++;r.push(v);if(r.some(x=>x!==""))a.push(r);r=[];v="";}else v+=c;}r.push(v);if(r.some(x=>x!==""))a.push(r);const h=a.shift();return a.map(row=>Object.fromEntries(h.map((k,i)=>[k,row[i]||""])));}
 $("send-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}msg("login-status","Sending one-time code…");const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});msg("login-status",error?"Could not send code: "+error.message:"Code sent. Check your email (including Spam).");if(!error)$("verify-area").classList.remove("hidden");};
 $("verify-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});if(error){msg("login-status","Verification failed: "+error.message);return;}if(data.user?.email?.toLowerCase()!==OWNER){await sb.auth.signOut();msg("login-status","Unauthorized account.");return;}showDashboard(true);await loadRecords();};
-$("save").onclick=save;$("cancel").onclick=resetForm;$("seed").onclick=seed;$("filter").oninput=render;
+$("save").onclick=save;$("cancel").onclick=resetForm;$("seed").onclick=seed;$("filter").oninput=()=>render();
 $("signout").onclick=async()=>{await sb.auth.signOut();showDashboard(false);};
 (async()=>{const {data}=await sb.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER){showDashboard(true);await loadRecords();}else if(data.session){await sb.auth.signOut();}})();
