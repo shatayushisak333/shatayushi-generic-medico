@@ -407,11 +407,25 @@ function renderResults(query) {
   renderVisible(query);
 }
 
-function loadCatalogue() {
+async function loadCatalogue() {
   try {
-    const csvText = window.SHATAYUSHI_CATALOGUE_CSV;
-    if (typeof csvText !== "string" || !csvText.length) throw new Error("Embedded catalogue data is missing.");
-    const rows = parseCsv(csvText);
+    let rows = [];
+    try {
+      if (!window.supabase) throw new Error("Online catalogue service unavailable.");
+      const client = window.supabase.createClient("https://gndnawlqbrigyoljdurj.supabase.co", "sb_publishable_Jd66JTNFD705igZWbAp-Bw_LaTYnDjW");
+      for (let start = 0; ; start += 1000) {
+        const { data, error } = await client.from("medicines").select("medicine_name,composition,pack_size").order("medicine_name").range(start, start + 999);
+        if (error) throw error;
+        rows = rows.concat(data || []);
+        if (!data || data.length < 1000) break;
+      }
+      if (!rows.length) throw new Error("Online catalogue is empty; using the current catalogue.");
+    } catch (onlineError) {
+      console.warn("Using embedded catalogue fallback:", onlineError.message);
+      const csvText = window.SHATAYUSHI_CATALOGUE_CSV;
+      if (typeof csvText !== "string" || !csvText.length) throw new Error("Catalogue data is unavailable.");
+      rows = parseCsv(csvText);
+    }
     const prepared = prepareProducts(rows);
     if (!prepared.products.length) throw new Error("No medicine records were found.");
     allProducts = prepared.products;
