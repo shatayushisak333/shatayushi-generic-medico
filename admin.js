@@ -33,7 +33,7 @@ async function render(){
  const q=$("filter").value.trim();
  const run=++searchRun;
  let found;
- if(!q){found=records.slice(0,150);}
+ if(!q){found=records;}
  else{
   $("items").innerHTML="<p>Searching all database records…</p>";
   const term="%"+q+"%";
