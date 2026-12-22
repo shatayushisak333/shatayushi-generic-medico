@@ -25,7 +25,7 @@ async function loadRecords(){
   records=await fetchAllMedicines();
   msg("summary",records.length.toLocaleString("en-IN")+" medicines in database.");
   $("seed").disabled=false;
-  $("seed").textContent="Import missing medicines from existing catalogue";
+  $("seed").textContent="Check duplicate medicines";
   render();
  }catch(error){msg("summary","Could not load medicines: "+error.message);}
 }
@@ -79,29 +79,34 @@ async function save(){
  msg("form-status","Saved successfully.");resetForm();await loadRecords();
 }
 async function remove(id){const x=records.find(r=>r.id===id);if(!x||!confirm('Delete "'+x.medicine_name+'"? This cannot be undone.'))return;const {error}=await sb.from("medicines").delete().eq("id",id);if(error){alert("Delete failed: "+error.message);return;}await loadRecords();}
-function medicineKey(x){return [x.medicine_name,x.composition,x.pack_size||""].map(v=>String(v??"").trim().toLowerCase().replace(/\\s+/g," ")).join("|");}
-async function seed(){
- if(!confirm("Import medicines from the existing website catalogue? Existing matching records will be skipped, and your saved test medicine will be kept."))return;
- $("seed").disabled=true;msg("summary","Checking existing medicines…");
- let current;
- try{current=await fetchAllMedicines("medicine_name,composition,pack_size");}
- catch(readError){msg("summary","Could not check existing medicines: "+readError.message);$("seed").disabled=false;return;}
- const known=new Set(current.map(medicineKey));
- const rows=parseCsv(window.SHATAYUSHI_CATALOGUE_CSV).map(r=>({medicine_name:r.medicine_name,composition:r.composition,pack_size:r.pack_size||""}));
- const missing=[];for(const row of rows){const key=medicineKey(row);if(!known.has(key)){known.add(key);missing.push(row);}}
- if(!missing.length){msg("summary","All medicines in the existing catalogue are already present. No duplicates added.");$("seed").disabled=false;return;}
- for(let i=0;i<missing.length;i+=200){
-  const batch=missing.slice(i,i+200);
-  const {error}=await sb.from("medicines").insert(batch);
-  if(error){msg("summary","Import stopped after "+i+" new records: "+error.message+". You can safely run Import again; matching existing records will be skipped.");$("seed").disabled=false;return;}
-  msg("summary","Imported "+Math.min(i+200,missing.length)+" of "+missing.length+" missing medicines…");
- }
- await loadRecords();msg("summary","Import complete: "+missing.length+" medicines added; existing records were kept.");
+function medicineKey(x){return [x.medicine_name,x.composition,x.pack_size||""].map(v=>String(v??"").trim().toLowerCase().replace(/\s+/g," ")).join("|");}
+async function checkDuplicates(){
+ $("seed").disabled=true;
+ msg("summary","Checking for duplicate medicine records…");
+ try{
+  if(!records.length) records=await fetchAllMedicines();
+  const groups=new Map();
+  for(const row of records){
+   const key=medicineKey(row);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(row);
+  }
+  const duplicates=[...groups.values()].filter(group=>group.length>1);
+  const extra=duplicates.reduce((n,g)=>n+g.length-1,0);
+  if(!duplicates.length){
+   msg("summary","Duplicate check complete: no exact matches found after normalizing spaces and letter case. Total records: "+records.length.toLocaleString("en-IN")+".");
+   $("items").innerHTML="<p>No exact duplicate groups found.</p>";
+  }else{
+   msg("summary","Duplicate check complete: "+duplicates.length.toLocaleString("en-IN")+" duplicate groups; "+extra.toLocaleString("en-IN")+" extra records. No records have been deleted.");
+   $("items").innerHTML=duplicates.slice(0,100).map(g=>'<div class="item"><div><strong>'+esc(g[0].medicine_name)+'</strong><small>'+esc(g[0].composition)+' · '+esc(g[0].pack_size||"")+' · '+g.length+' matching records · IDs: '+g.map(x=>x.id).join(", ")+'</small></div></div>').join("")+(duplicates.length>100?"<p>Showing first 100 duplicate groups. No records have been deleted.</p>":"");
+  }
+ }catch(error){msg("summary","Duplicate check failed: "+error.message);}
  $("seed").disabled=false;
 }
+
 function parseCsv(t){const a=[];let r=[],v="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(c==='"'&&q&&t[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){r.push(v);v="";}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&t[i+1]==="\n")i++;r.push(v);if(r.some(x=>x!==""))a.push(r);r=[];v="";}else v+=c;}r.push(v);if(r.some(x=>x!==""))a.push(r);const h=a.shift();return a.map(row=>Object.fromEntries(h.map((k,i)=>[k,row[i]||""])));}
 $("send-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}msg("login-status","Sending one-time code…");const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});msg("login-status",error?"Could not send code: "+error.message:"Code sent. Check your email (including Spam).");if(!error)$("verify-area").classList.remove("hidden");};
 $("verify-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});if(error){msg("login-status","Verification failed: "+error.message);return;}if(data.user?.email?.toLowerCase()!==OWNER){await sb.auth.signOut();msg("login-status","Unauthorized account.");return;}showDashboard(true);await loadRecords();};
-$("save").onclick=save;$("cancel").onclick=resetForm;$("seed").onclick=seed;$("filter").oninput=()=>render();
+$("save").onclick=save;$("cancel").onclick=resetForm;$("seed").onclick=checkDuplicates;$("filter").oninput=()=>render();
 $("signout").onclick=async()=>{await sb.auth.signOut();showDashboard(false);};
 (async()=>{const {data}=await sb.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER){showDashboard(true);await loadRecords();}else if(data.session){await sb.auth.signOut();}})();
