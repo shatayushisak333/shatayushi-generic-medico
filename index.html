@@ -141,6 +141,55 @@ footer a{color:var(--green);font-weight:700}
  .admin-form{grid-template-columns:1fr}
 }
 
+
+/* Clearer visual refresh for the sections below the hero. Hero banner intentionally unchanged. */
+header{background:#145b35;border:0;box-shadow:0 5px 20px rgba(10,55,30,.18);padding:18px}
+.brand-name{color:#fff;letter-spacing:.5px}
+.cross{background:#fff;color:#176b3c;box-shadow:none;border:2px solid #d5eadc}
+.wrap{padding-top:30px}
+.prescription-order{position:relative;grid-template-columns:64px minmax(0,1fr) 58px;gap:18px;margin:26px 0;padding:25px 28px;border:1px solid #c9e1d0;border-left:7px solid #16834a;border-radius:20px;background:linear-gradient(110deg,#e7f5eb 0%,#fff 72%);box-shadow:0 10px 28px rgba(18,91,49,.09)}
+.prescription-order-icon{width:64px;height:64px;border-radius:18px;background:#176b3c;color:#fff;font-size:31px}
+.prescription-order-copy h3{font-size:22px;letter-spacing:-.3px}
+.prescription-order-copy p{font-size:15px;line-height:1.65}
+.prescription-order-btn{width:56px;height:56px;flex-basis:56px;border-radius:16px;font-size:34px}
+.search-panel{margin:25px 0 18px;padding:29px;border:1px solid #d8e8dc;border-radius:22px;background:#fff;box-shadow:0 12px 32px rgba(19,75,42,.075)}
+.search-panel label{margin-bottom:15px;font-size:24px;letter-spacing:-.4px}
+.search-row{gap:12px}
+#search{min-height:60px;border:2px solid #c6ddcd;border-radius:14px;background:#f7fbf8;font-size:18px;padding:16px 19px}
+.search-row .btn{min-height:60px;padding-inline:24px;border-radius:14px}
+.search-row .btn.light{border:1px solid #cbded0;background:#f3f8f4}
+.help-line{font-size:14px;margin-top:13px}
+.count-line{margin:22px 4px 13px;font-size:14px;font-weight:700}
+.results{gap:17px}
+.group-card{padding:23px;border:1px solid #dce9df;border-radius:20px;box-shadow:0 8px 24px rgba(18,65,37,.055);transition:transform .18s,box-shadow .18s}
+.group-card:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(18,65,37,.09)}
+.group-card h3{font-size:22px;color:#17452c}
+.product-row{padding:16px 0;gap:16px}
+.product-row .btn{border-radius:12px}
+.empty{padding:28px;border:1px dashed #a9cdb4;border-radius:18px;background:#f7fbf8}
+.notice{margin-top:25px;padding:19px 21px;border-radius:16px;line-height:1.7}
+.contact-card{margin-top:25px;padding:30px;border:1px solid #cfe2d4;border-radius:22px;background:linear-gradient(120deg,#eaf5ed,#fff);box-shadow:0 10px 28px rgba(18,75,42,.06)}
+.contact-card h3{font-size:24px}
+.contact-card p{font-size:16px;line-height:1.65}
+.contact-actions .btn{min-height:50px;padding-inline:22px;border-radius:13px}
+footer{margin-top:32px;padding:24px 4px 15px;border-top:2px solid #d7e8dc;font-size:14px;line-height:2}
+@media(max-width:650px){
+ header{padding:14px 12px}
+ .brand-name{font-size:19px}
+ .wrap{padding-top:18px}
+ .prescription-order{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:17px;border-radius:17px}
+ .prescription-order-icon{width:48px;height:48px;flex-basis:48px;border-radius:13px;font-size:24px}
+ .prescription-order-copy h3{font-size:18px}
+ .prescription-order-copy p{font-size:14px}
+ .prescription-order-btn{grid-column:1/-1;width:100%;height:48px;min-height:48px;border-radius:12px}
+ .search-panel{padding:19px;border-radius:18px}
+ .search-panel label{font-size:20px}
+ .search-row{gap:9px}
+ .search-row .btn{min-height:52px}
+ .group-card{padding:17px;border-radius:17px}
+ .contact-card{padding:21px;border-radius:18px}
+ .contact-card h3{font-size:21px}
+}
 </style>
 </head>
 <body>
