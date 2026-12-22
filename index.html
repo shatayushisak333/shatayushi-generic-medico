@@ -19,8 +19,8 @@ header{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px
 .brand-name{margin:0;color:var(--deep);font-size:clamp(21px,3vw,30px);font-weight:900;letter-spacing:.3px;line-height:1.2}
 .brand-sub{margin:3px 0 0;color:var(--muted);font-size:14px}
 .wrap{padding:30px 0 52px}
-.hero-modern{position:relative;display:grid;grid-template-columns:1fr;align-items:center;gap:24px;min-height:0;padding:38px;border:1px solid #d5e7da;border-radius:26px;background:linear-gradient(120deg,#e4f2e8 0%,#f2f8f4 55%,#fff 100%);box-shadow:0 14px 36px rgba(20,75,43,.08);overflow:hidden}
-.hero-copy{min-width:0;padding:5px 0}
+.hero-modern{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.hero-copy{width:min(1160px,calc(100% - 36px));margin:0 auto;min-width:0;padding:5px 0 24px}
 .hero-eyebrow{display:inline-block;padding:8px 13px;border:1px solid #c6e0ce;border-radius:30px;background:#d9eddf;color:var(--deep);font-size:11px;font-weight:900;letter-spacing:1px}
 .hero h2{margin:18px 0 13px;color:#153e29;font-size:clamp(35px,4.4vw,53px);font-weight:900;line-height:1.08;letter-spacing:-1.5px}
 .hero h2 em{color:var(--leaf);font-style:normal}
@@ -33,7 +33,7 @@ header{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px
 .btn.light,.hero-whatsapp{border:1px solid #c9dfcf;background:#fff;color:var(--deep);box-shadow:none}
 .btn.light:hover,.hero-whatsapp:hover{background:var(--mint)}
 .hero-trust{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:21px;color:#42624e;font-size:13px;font-weight:700}
-.hero-photo-wrap{position:relative;width:100%;max-width:100%;height:auto;margin-top:4px;border:5px solid rgba(255,255,255,.9);border-radius:22px;background:#dcebe0;box-shadow:0 14px 30px rgba(19,65,39,.14);overflow:hidden}
+.hero-photo-wrap{position:relative;width:100vw;max-width:100vw;height:auto;margin:0 0 30px calc(50% - 50vw);border:0;border-radius:0;background:#e8f4ec;box-shadow:none;overflow:hidden}
 .hero-photo{display:block;width:100%;height:auto;object-fit:contain;object-position:center}
 .photo-caption{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #e4eee7;border-radius:13px;background:rgba(255,255,255,.97);box-shadow:0 5px 15px rgba(0,0,0,.1)}
 .photo-plus{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:var(--green);color:#fff;font-size:27px;font-weight:800}
@@ -101,7 +101,7 @@ footer a{color:var(--green);font-weight:700}
 .admin-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 .admin-form input{min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:15px}
 .admin-form .wide{grid-column:1/-1}
-@media(max-width:800px){.hero-modern{grid-template-columns:1fr;padding:25px;gap:19px}.hero-photo-wrap{grid-row:auto;height:auto}.hero-copy{padding:0}.hero h2{font-size:40px}}
+@media(max-width:800px){.hero-modern{padding:0;gap:0}.hero-photo-wrap{grid-row:auto;height:auto;margin-bottom:22px}.hero-copy{width:calc(100% - 24px);padding:0 0 18px}.hero h2{font-size:40px}}
 @media(max-width:650px){
  body{font-size:16px}
  header{padding:12px}
@@ -110,7 +110,7 @@ footer a{color:var(--green);font-weight:700}
  .cross{flex-basis:46px;width:46px;height:46px;border-radius:13px;font-size:34px}
  .brand-name{font-size:20px}
  .wrap{padding:17px 0 35px}
- .hero-modern{padding:16px;border-radius:18px;gap:16px}
+ .hero-modern{padding:0;border-radius:0;gap:0}
  .hero-photo-wrap{height:auto;border-width:4px;border-radius:15px}
  .hero h2{font-size:34px;letter-spacing:-.8px}
  .hero p{font-size:16px}
@@ -204,6 +204,9 @@ footer{margin-top:32px;padding:24px 4px 15px;border-top:2px solid #d7e8dc;font-s
 
 <main class="wrap">
   <section class="hero hero-modern">
+    <div class="hero-photo-wrap">
+      <img class="hero-photo" src="shatayushi-banner-final%20(1).jpg" alt="Shatayushi Generic Medico pharmacy banner" fetchpriority="high">
+    </div>
     <div class="hero-copy">
       <span class="hero-eyebrow">WELCOME TO SHATAYUSHI GENERIC MEDICO</span>
       <h2>Switch to <em>Branded Generics.</em></h2>
@@ -213,9 +216,6 @@ footer{margin-top:32px;padding:24px 4px 15px;border-top:2px solid #d7e8dc;font-s
         <a class="btn" href="#medicine-search"> <span aria-hidden="true">⌕</span> Find a Medicine</a>
       </div>
       <div class="hero-trust"><span>✓ Easy medicine search</span><span>✓ Personal assistance</span><span>✓ Prescription support</span></div>
-    </div>
-    <div class="hero-photo-wrap">
-      <img class="hero-photo" src="shatayushi-banner-final%20(1).jpg" alt="Shatayushi Generic Medico pharmacy banner" fetchpriority="high">
     </div>
   </section>
 
