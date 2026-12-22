@@ -8,11 +8,12 @@ let records=[];
 const msg=(id,s)=>$(id).textContent=s;
 function showDashboard(on){$("login").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on);}
 async function fetchAllMedicines(columns="id,medicine_name,composition,pack_size"){
- const all=[];const pageSize=1000;let from=0;
+ const all=[];const pageSize=500;let from=0;
  while(true){
   const {data,error}=await sb.from("medicines").select(columns).order("id").range(from,from+pageSize-1);
   if(error)throw error;
   const batch=data||[];all.push(...batch);
+  msg("summary","Loading medicines… "+all.length.toLocaleString("en-IN")+" loaded");
   if(batch.length<pageSize)break;
   from+=pageSize;
  }
@@ -29,34 +30,42 @@ async function loadRecords(){
  }catch(error){msg("summary","Could not load medicines: "+error.message);}
 }
 let searchRun=0;
+let currentResults=[];
+let visibleCount=100;
+function drawVisible(){
+ const shown=currentResults.slice(0,visibleCount);
+ $("items").innerHTML=shown.map(x=>'<div class="item"><div><strong>'+esc(x.medicine_name)+'</strong><small>'+esc(x.composition)+' · '+esc(x.pack_size||"")+'</small></div><div><button class="secondary" data-edit="'+x.id+'">Edit</button><button class="danger" data-delete="'+x.id+'">Delete</button></div></div>').join("")||"<p>No matching medicines.</p>";
+ $("items").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(Number(b.dataset.edit)));
+ $("items").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>remove(Number(b.dataset.delete)));
+ if(currentResults.length>visibleCount){
+  const more=document.createElement("button");more.className="secondary";more.textContent="Show next 100 medicines ("+(currentResults.length-visibleCount)+" remaining)";
+  more.onclick=()=>{visibleCount+=100;drawVisible();};
+  $("items").appendChild(more);
+ }
+}
 async function render(){
  const q=$("filter").value.trim();
  const run=++searchRun;
- let found;
- if(!q){found=records;}
- else{
-  $("items").innerHTML="<p>Searching all database records…</p>";
-  const term="%"+q+"%";
-  try{
-   const results=await Promise.all([
-    sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("medicine_name",term).limit(150),
-    sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("composition",term).limit(150),
-    sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("pack_size",term).limit(150)
-   ]);
-   const failed=results.find(r=>r.error);
-   if(failed)throw failed.error;
-   const unique=new Map();
-   results.forEach(r=>(r.data||[]).forEach(x=>unique.set(x.id,x)));
-   found=[...unique.values()].slice(0,150);
-  }catch(error){
-   if(run===searchRun)$("items").innerHTML="<p>Search failed: "+esc(error.message)+"</p>";
-   return;
-  }
+ visibleCount=100;
+ if(!q){currentResults=records;drawVisible();return;}
+ $("items").innerHTML="<p>Searching all database records…</p>";
+ const term="%"+q+"%";
+ try{
+  const results=await Promise.all([
+   sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("medicine_name",term).limit(150),
+   sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("composition",term).limit(150),
+   sb.from("medicines").select("id,medicine_name,composition,pack_size").ilike("pack_size",term).limit(150)
+  ]);
+  const failed=results.find(r=>r.error);
+  if(failed)throw failed.error;
+  const unique=new Map();
+  results.forEach(r=>(r.data||[]).forEach(x=>unique.set(x.id,x)));
+  if(run!==searchRun)return;
+  currentResults=[...unique.values()];
+  drawVisible();
+ }catch(error){
+  if(run===searchRun)$("items").innerHTML="<p>Search failed: "+esc(error.message)+"</p>";
  }
- if(run!==searchRun)return;
- $("items").innerHTML=found.map(x=>'<div class="item"><div><strong>'+esc(x.medicine_name)+'</strong><small>'+esc(x.composition)+' · '+esc(x.pack_size||"")+'</small></div><div><button class="secondary" data-edit="'+x.id+'">Edit</button><button class="danger" data-delete="'+x.id+'">Delete</button></div></div>').join("")||"<p>No matching medicines.</p>";
- $("items").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(Number(b.dataset.edit)));
- $("items").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>remove(Number(b.dataset.delete)));
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function edit(id){const x=records.find(r=>r.id===id);if(!x)return;$("edit-id").value=x.id;$("medicine").value=x.medicine_name;$("composition").value=x.composition;$("pack").value=x.pack_size||"";$("form-title").textContent="Edit medicine";$("save").textContent="Save changes";$("cancel").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
