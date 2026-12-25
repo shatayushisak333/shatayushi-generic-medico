@@ -7,6 +7,8 @@ const $=id=>document.getElementById(id);
 let records=[];
 const msg=(id,s)=>$(id).textContent=s;
 function showDashboard(on){$("login").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on);}
+// Always show the owner login first; reveal the dashboard only after a verified owner session.
+showDashboard(false);
 async function fetchAllMedicines(columns="id,medicine_name,composition,pack_size"){
  const all=[];const pageSize=500;let from=0;
  while(true){
