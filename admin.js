@@ -111,4 +111,4 @@ $("send-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase
 $("verify-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});if(error){msg("login-status","Verification failed: "+error.message);return;}if(data.user?.email?.toLowerCase()!==OWNER){await sb.auth.signOut();msg("login-status","Unauthorized account.");return;}showDashboard(true);await loadRecords();};
 $("save").onclick=save;$("cancel").onclick=resetForm;$("seed").onclick=checkDuplicates;$("filter").oninput=()=>render();
 $("signout").onclick=async()=>{await sb.auth.signOut();showDashboard(false);};
-(async()=>{const {data}=await sb.auth.getSession();if(data.session?.user?.email?.toLowerCase()===OWNER){showDashboard(true);await loadRecords();}else if(data.session){await sb.auth.signOut();}})();
+(async()=>{await sb.auth.signOut();showDashboard(false);})();
