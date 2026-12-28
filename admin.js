@@ -7,8 +7,6 @@ const $=id=>document.getElementById(id);
 let records=[];
 const msg=(id,s)=>$(id).textContent=s;
 function showDashboard(on){$("login").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on);}
-// Always show the owner login first; reveal the dashboard only after a verified owner session.
-showDashboard(false);
 async function fetchAllMedicines(columns="id,medicine_name,composition,pack_size"){
  const all=[];const pageSize=500;let from=0;
  while(true){
@@ -105,10 +103,19 @@ async function checkDuplicates(){
  }catch(error){msg("summary","Duplicate check failed: "+error.message);}
  $("seed").disabled=false;
 }
-
 function parseCsv(t){const a=[];let r=[],v="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(c==='"'&&q&&t[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){r.push(v);v="";}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&t[i+1]==="\n")i++;r.push(v);if(r.some(x=>x!==""))a.push(r);r=[];v="";}else v+=c;}r.push(v);if(r.some(x=>x!==""))a.push(r);const h=a.shift();return a.map(row=>Object.fromEntries(h.map((k,i)=>[k,row[i]||""])));}
-$("send-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}msg("login-status","Sending one-time code…");const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});msg("login-status",error?"Could not send code: "+error.message:"Code sent. Check your email (including Spam).");if(!error)$("verify-area").classList.remove("hidden");};
+$("send-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}msg("login-status","Sending sign-in email…");const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});msg("login-status",error?"Could not send sign-in email: "+error.message:"Sign-in email sent. Open the link in this email in this same browser. Check Spam if needed.");if(!error)$("verify-area").classList.remove("hidden");};
 $("verify-code").onclick=async()=>{const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();if(email!==OWNER){msg("login-status","This email is not authorized.");return;}const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});if(error){msg("login-status","Verification failed: "+error.message);return;}if(data.user?.email?.toLowerCase()!==OWNER){await sb.auth.signOut();msg("login-status","Unauthorized account.");return;}showDashboard(true);await loadRecords();};
 $("save").onclick=save;$("cancel").onclick=resetForm;$("seed").onclick=checkDuplicates;$("filter").oninput=()=>render();
 $("signout").onclick=async()=>{await sb.auth.signOut();showDashboard(false);};
-(async()=>{await sb.auth.signOut();showDashboard(false);})();
+// Keep the Supabase session created by the email link. Do not sign out on page load.
+sb.auth.onAuthStateChange((event,session)=>{
+ const signedInEmail=session?.user?.email?.toLowerCase();
+ if(session && signedInEmail===OWNER){
+  showDashboard(true);
+  if(event==="SIGNED_IN" || event==="INITIAL_SESSION") setTimeout(()=>loadRecords(),0);
+ }else{
+  showDashboard(false);
+  if(session && signedInEmail!==OWNER) setTimeout(()=>sb.auth.signOut(),0);
+ }
+});
